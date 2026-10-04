@@ -58,12 +58,12 @@ void RigidBodyComponent::ApplyForces()
     float deltaTime = GetFrameTime();
 
     m_transform->GetPos() += raylib::Vector3(
-        m_velocity.x,
-        m_velocity.y,
+        m_velocity.x * deltaTime,
+        m_velocity.y * deltaTime,
         0.0f);
 
     m_transform->GetRotation() +=
-        m_angularVelocity;
+        m_angularVelocity * deltaTime;
 }
 
 void RigidBodyComponent::AddForce(raylib::Vector2 forceToAdd)

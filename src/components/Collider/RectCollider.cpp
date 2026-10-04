@@ -5,6 +5,68 @@
 #include "components/CameraComponent.hpp"
 #include "components/Collider/CircleCollider.hpp"
 #include <memory>
+#include <limits>
+
+namespace
+{
+raylib::Vector2 GetPolygonCenter(const PolyColInfo *polygon)
+{
+    raylib::Vector2 center = raylib::Vector2::Zero();
+    for (const raylib::Vector2 &point : polygon->points)
+    {
+        center += point;
+    }
+    return center / static_cast<float>(polygon->points.size());
+}
+
+raylib::Vector2 GetContactPoint(
+    const PolyColInfo *polygon1,
+    const PolyColInfo *polygon2,
+    raylib::Vector2 normal)
+{
+    const raylib::Vector2 tangent(-normal.y, normal.x);
+    float minNormal1 = std::numeric_limits<float>::max();
+    float maxNormal2 = -std::numeric_limits<float>::max();
+    float minTangent1 = std::numeric_limits<float>::max();
+    float maxTangent1 = -std::numeric_limits<float>::max();
+    float minTangent2 = std::numeric_limits<float>::max();
+    float maxTangent2 = -std::numeric_limits<float>::max();
+
+    for (const raylib::Vector2 &point : polygon1->points)
+    {
+        const float normalProjection = normal.DotProduct(point);
+        const float tangentProjection = tangent.DotProduct(point);
+        minNormal1 = std::min(minNormal1, normalProjection);
+        minTangent1 = std::min(minTangent1, tangentProjection);
+        maxTangent1 = std::max(maxTangent1, tangentProjection);
+    }
+
+    for (const raylib::Vector2 &point : polygon2->points)
+    {
+        const float normalProjection = normal.DotProduct(point);
+        const float tangentProjection = tangent.DotProduct(point);
+        maxNormal2 = std::max(maxNormal2, normalProjection);
+        minTangent2 = std::min(minTangent2, tangentProjection);
+        maxTangent2 = std::max(maxTangent2, tangentProjection);
+    }
+
+    const float tangentStart = std::max(minTangent1, minTangent2);
+    const float tangentEnd = std::min(maxTangent1, maxTangent2);
+    const float normalProjection = (minNormal1 + maxNormal2) * 0.5f;
+    const float tangentProjection = (tangentStart + tangentEnd) * 0.5f;
+    raylib::Vector2 contactPoint =
+        normal * normalProjection + tangent * tangentProjection;
+
+    if (CameraComponent::GetMainCam() != nullptr)
+    {
+        contactPoint = Vector2Transform(
+            contactPoint,
+            MatrixInvert(CameraComponent::GetMainCam()->m_matrix));
+    }
+
+    return contactPoint;
+}
+}
 
 RectCollider::RectCollider(raylib::Vector2 size, raylib::Vector2 offset)
 {
@@ -62,20 +124,23 @@ CollisionManifold RectCollider::IsColliding(RectCollider *other)
 {
     std::unique_ptr<CollisionInfo> thisInfo(GetColInfo());
     std::unique_ptr<CollisionInfo> otherInfo(other->GetColInfo());
-    raylib::Vector3 contactPoint;
-
     CollisionManifold colMani = ColPolyPoly(
         dynamic_cast<PolyColInfo *>(thisInfo.get()),
         dynamic_cast<PolyColInfo *>(otherInfo.get()));
 
-    contactPoint = (this->m_owner->GetTransform()->GetPos() + other->m_owner->GetTransform()->GetPos()) * 0.5f;
-    colMani.contactPoint = raylib::Vector2(contactPoint.x, contactPoint.y);
-
-    raylib::Vector3 direction = other->m_owner->GetTransform()->GetPos() - m_owner->GetTransform()->GetPos();
-
-    if (colMani.normal.DotProduct(raylib::Vector2(direction.x, direction.y)) < 0.0f)
+    PolyColInfo *thisPoly = dynamic_cast<PolyColInfo *>(thisInfo.get());
+    PolyColInfo *otherPoly = dynamic_cast<PolyColInfo *>(otherInfo.get());
+    const raylib::Vector2 centerDirection =
+        GetPolygonCenter(thisPoly) - GetPolygonCenter(otherPoly);
+    if (colMani.normal.DotProduct(centerDirection) < 0.0f)
     {
         colMani.normal = -colMani.normal;
+    }
+
+    if (colMani.penetration >= 0.0f)
+    {
+        colMani.contactPoint =
+            GetContactPoint(thisPoly, otherPoly, colMani.normal);
     }
 
     ColliderComponent::HandleCollisionState(colMani.penetration >= 0.f, other);
