@@ -48,21 +48,30 @@ int main()
 	// UI *ui = scene->CreateGameObject<UI>("UI");
 
 	GameObject *object1 = scene->CreateGameObject();
-	object1->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.25f, SCREEN_H * 0.4f, 0.f);
-	object1->AddComponent<RectCollider>(raylib::Vector2(100, 100));
+	object1->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.15f, SCREEN_H * 0.2f, 0.f);
+	object1->AddComponent<RectCollider>(raylib::Vector2(50, 50));
 	object1->AddComponent<RigidBodyComponent>();
 	object1->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
 
 	GameObject *object2 = scene->CreateGameObject();
-	object2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.5f, SCREEN_H * 0.75f, 0.f);
-	object2->AddComponent<RectCollider>(raylib::Vector2(750, 100));
+	object2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.2f, SCREEN_H * 0.4f, 0.f);
+	object2->AddComponent<RectCollider>(raylib::Vector2(400, 50));
 	object2->GetComponent<TransformComponent>()->GetRotation() = PI * 0.1f;
+
+	GameObject *object3 = scene->CreateGameObject();
+	object3->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.75f, SCREEN_H * 0.75f, 0.f);
+	object3->AddComponent<RectCollider>(raylib::Vector2(500, 50));
+	object3->GetComponent<TransformComponent>()->GetRotation() = -PI * 0.1f;
+
+	GameObject *object4 = scene->CreateGameObject();
+	object4->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.5f, SCREEN_H * 0.55f, 0.f);
+	object4->AddComponent<RectCollider>(raylib::Vector2(300, 50));
 
 	// game loop
 	Scene::GetScene()
 		->Start();
 
-	float t = 0.01f;
+	float t = 0.0f;
 	bool pause = false;
 
 	while (!shouldExit)
@@ -74,7 +83,7 @@ int main()
 
 		t += GetFrameTime() * (pause ? 0.f : 1.f);
 
-		if (t >= 0.01f)
+		if (t >= 0.0f)
 		{
 			Scene::GetScene()->Update();
 			t = 0;

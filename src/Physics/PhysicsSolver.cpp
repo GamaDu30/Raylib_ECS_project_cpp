@@ -49,9 +49,9 @@ void PhysicsSolver::ResolveCollision(CollisionManifold colMani)
         return;
     }
 
-    const float restitution = rb1 != nullptr && rb2 != nullptr
-                                  ? std::min(rb1->GetRestitution(), rb2->GetRestitution())
-                                  : 0.0f;
+    const float restitution = (rb1 != nullptr ? rb1->GetRestitution() : 0 + rb2 != nullptr ? rb2->GetRestitution()
+                                                                                           : 0) *
+                              0.5f;
 
     const float impulseMagnitude =
         -(1.0f + restitution) * velocityAlongNormal / inverseMassSum;

@@ -20,7 +20,7 @@ class RigidBodyComponent : public Component<RigidBodyComponent>
 
     float m_mass = 1.f;
     float m_drag = 0.f;
-    float m_restitution = 0.f;
+    float m_restitution = 1.f;
 
     TransformComponent *m_transform;
 
