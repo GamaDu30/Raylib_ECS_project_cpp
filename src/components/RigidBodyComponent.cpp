@@ -1,6 +1,8 @@
 ﻿#include "RigidBodyComponent.hpp"
 #include "global/gameObject.hpp"
 
+#include "components/Collider/RectCollider.hpp"
+
 RigidBodyComponent::RigidBodyComponent()
 {
 }
@@ -14,6 +16,10 @@ void RigidBodyComponent::Init(GameObject *owner)
     Component::Init(owner);
     m_transform = owner->GetTransform();
     UseGravity(true);
+
+    raylib::Vector2 rectSize = m_owner->GetComponent<RectCollider>()->GetSize();
+
+    m_momentOfInertia = m_mass * (rectSize.x * rectSize.x + rectSize.y * rectSize.y) / 12.f;
 }
 
 void RigidBodyComponent::OnUpdate()

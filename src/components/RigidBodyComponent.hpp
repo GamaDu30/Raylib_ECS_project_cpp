@@ -16,12 +16,11 @@ class RigidBodyComponent : public Component<RigidBodyComponent>
     float m_angularDrag = 1.f;
 
     float m_torque = 0.0f;
-    // TODO: Recalculer le moment d'inertie seulement lorsque il y a un changement de scale
-    float m_momentOfInertia = 416.67f;
+    float m_momentOfInertia;
 
-    float m_mass = 1.f;
+    float m_mass = 5.f;
     float m_drag = 0.f;
-    float m_restitution = 0.5f;
+    float m_restitution = 0.75f;
 
     TransformComponent *m_transform;
 

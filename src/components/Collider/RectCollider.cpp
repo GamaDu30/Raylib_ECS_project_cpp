@@ -261,3 +261,8 @@ void RectCollider::DrawDebug()
         colInfo->points[i].DrawLine(colInfo->points[(i + 1) % colInfo->points.size()], 2.5f, m_debugColor);
     }
 }
+
+raylib::Vector2 RectCollider::GetSize()
+{
+    return m_size;
+}

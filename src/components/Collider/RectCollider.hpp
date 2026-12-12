@@ -21,4 +21,6 @@ public:
     virtual void Destroy();
 
     virtual void DrawDebug() override;
+
+    raylib::Vector2 GetSize();
 };
