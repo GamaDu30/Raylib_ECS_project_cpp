@@ -13,14 +13,15 @@ class RigidBodyComponent : public Component<RigidBodyComponent>
     raylib::Vector2 m_acceleration = raylib::Vector2::Zero();
 
     float m_angularVelocity = 0;
-    float m_angularDrag = 0.f;
+    float m_angularDrag = 1.f;
 
     float m_torque = 0.0f;
-    float m_momentOfInertia = 1.0f;
+    // TODO: Recalculer le moment d'inertie seulement lorsque il y a un changement de scale
+    float m_momentOfInertia = 416.67f;
 
     float m_mass = 1.f;
     float m_drag = 0.f;
-    float m_restitution = 1.f;
+    float m_restitution = 0.5f;
 
     TransformComponent *m_transform;
 

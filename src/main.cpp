@@ -47,43 +47,60 @@ int main()
 
 	// UI *ui = scene->CreateGameObject<UI>("UI");
 
-	GameObject *object1 = scene->CreateGameObject();
-	object1->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.15f, SCREEN_H * 0.2f, 0.f);
-	object1->AddComponent<RectCollider>(raylib::Vector2(50, 50));
-	object1->AddComponent<RigidBodyComponent>();
-	object1->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
+	GameObject *movingCube1 = scene->CreateGameObject("movingCube1");
+	movingCube1->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.15f, SCREEN_H * 0.2f, 0.f);
+	movingCube1->AddComponent<RectCollider>(raylib::Vector2(50, 50));
+	movingCube1->AddComponent<RigidBodyComponent>()->SetVelocity(raylib::Vector2(1, 2));
+	movingCube1->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
 
-	GameObject *object2 = scene->CreateGameObject();
-	object2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.2f, SCREEN_H * 0.4f, 0.f);
-	object2->AddComponent<RectCollider>(raylib::Vector2(400, 50));
-	object2->GetComponent<TransformComponent>()->GetRotation() = PI * 0.1f;
+	GameObject *movingCube2 = scene->CreateGameObject("movingCube2");
+	movingCube2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.65f, SCREEN_H * 0.2f, 0.f);
+	movingCube2->AddComponent<RectCollider>(raylib::Vector2(50, 50));
+	movingCube2->AddComponent<RigidBodyComponent>()->SetVelocity(raylib::Vector2(-1, 2));
+	movingCube2->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
 
-	GameObject *object3 = scene->CreateGameObject();
-	object3->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.75f, SCREEN_H * 0.75f, 0.f);
-	object3->AddComponent<RectCollider>(raylib::Vector2(500, 50));
-	object3->GetComponent<TransformComponent>()->GetRotation() = -PI * 0.1f;
+	GameObject *staticCube2 = scene->CreateGameObject("staticCube2");
+	staticCube2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.2f, SCREEN_H * 0.4f, 0.f);
+	staticCube2->AddComponent<RectCollider>(raylib::Vector2(400, 50));
+	staticCube2->GetComponent<TransformComponent>()->GetRotation() = PI * 0.1f;
 
-	GameObject *object4 = scene->CreateGameObject();
-	object4->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.5f, SCREEN_H * 0.55f, 0.f);
-	object4->AddComponent<RectCollider>(raylib::Vector2(300, 50));
+	GameObject *staticCube3 = scene->CreateGameObject("staticCube3");
+	staticCube3->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.75f, SCREEN_H * 0.75f, 0.f);
+	staticCube3->AddComponent<RectCollider>(raylib::Vector2(500, 50));
+	staticCube3->GetComponent<TransformComponent>()->GetRotation() = -PI * 0.1f;
+
+	GameObject *staticCube4 = scene->CreateGameObject("staticCube4");
+	staticCube4->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.5f, SCREEN_H * 0.55f, 0.f);
+	staticCube4->AddComponent<RectCollider>(raylib::Vector2(300, 50));
+	staticCube4->AddComponent<RigidBodyComponent>()->UseGravity(false);
+
+	GameObject *staticCube5 = scene->CreateGameObject("staticCube5");
+	staticCube5->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.3f, SCREEN_H * 0.95f, 0.f);
+	staticCube5->AddComponent<RectCollider>(raylib::Vector2(600, 50));
+
+	GameObject *staticCube6 = scene->CreateGameObject("staticCube6");
+	staticCube6->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.1f, SCREEN_H * 0.85f, 0.f);
+	staticCube6->AddComponent<RectCollider>(raylib::Vector2(50, 50));
 
 	// game loop
 	Scene::GetScene()
 		->Start();
 
-	float t = 0.0f;
-	bool pause = false;
+	int t = 0;
+	bool slowMotion = false;
+	float d = 0.f;
 
 	while (!shouldExit)
 	{
+		// staticCube4->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.5f, SCREEN_H * 0.55f + sin(d * 5) * 20, 0.f);
+		// d += GetFrameTime();
+
 		if (IsKeyPressed(KEY_SPACE))
 		{
-			pause = !pause;
+			slowMotion = !slowMotion;
 		}
 
-		t += GetFrameTime() * (pause ? 0.f : 1.f);
-
-		if (t >= 0.0f)
+		if (!slowMotion || ++t >= 10)
 		{
 			Scene::GetScene()->Update();
 			t = 0;

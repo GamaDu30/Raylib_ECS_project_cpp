@@ -3,13 +3,14 @@
 #include "raylib.h"
 #include "raylib-cpp.hpp"
 #include "algorithm"
+#include <sstream>
 
 #define SCREEN_W 1280
 #define SCREEN_H 720
 #define DRAW_DEBUG true
 #define DEBUG_ACCESS true
 #define FIXED_UPDATE_FREQUENCY 60.f
-#define GRAVITY_FORCE 9.8f
+#define GRAVITY_FORCE 980.f
 
 struct CollisionManifold;
 
@@ -52,9 +53,23 @@ struct CircleColInfo : public CollisionInfo
 
 raylib::Vector2 GetAnchorOffset(Anchor anchor);
 
+raylib::Vector2 ToVec2(raylib::Vector3 vec3);
+raylib::Vector3 ToVec3(raylib::Vector2 vec2);
+
 // Collisions Functions
 CollisionManifold ColCircleCircle(CircleColInfo *c1, CircleColInfo *c2);
 CollisionManifold ColPolyPoly(PolyColInfo *p1, PolyColInfo *p2);
 CollisionManifold ColPolyCircle(PolyColInfo *p, CircleColInfo *c);
+
+template <typename T>
+void Print(TraceLogLevel logLevel, const T &value)
+{
+    std::ostringstream stream;
+    stream << value;
+
+    std::string str = stream.str();
+
+    TraceLog(logLevel, str.c_str());
+}
 
 extern bool shouldExit;

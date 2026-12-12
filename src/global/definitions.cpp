@@ -31,6 +31,16 @@ raylib::Vector2 GetAnchorOffset(Anchor anchor)
     return {0.5f, 0.5f}; // fallback
 }
 
+raylib::Vector2 ToVec2(raylib::Vector3 vec3)
+{
+    return raylib::Vector2(vec3.x, vec3.y);
+}
+
+raylib::Vector3 ToVec3(raylib::Vector2 vec2)
+{
+    return raylib::Vector3(vec2.x, vec2.y, 0);
+}
+
 CollisionManifold ColCircleCircle(CircleColInfo *c1, CircleColInfo *c2)
 {
     // return c1->pos.DistanceSqr(c2->pos) < std::powf(c1->radius + c2->radius, 2);
