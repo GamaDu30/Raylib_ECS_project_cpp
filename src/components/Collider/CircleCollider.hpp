@@ -20,5 +20,7 @@ public:
     virtual void OnUpdate();
     virtual void Destroy();
 
+    virtual float GetMomentOfInertia() override;
+
     virtual void DrawDebug() override;
 };

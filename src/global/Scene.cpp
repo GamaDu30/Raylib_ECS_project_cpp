@@ -49,14 +49,13 @@ Scene::~Scene()
 
 void Scene::Start()
 {
-    for (GameObject *curGo : m_gameObjects)
-    {
-        curGo->Start();
-    }
+    StartPendingGameObjects();
 }
 
 void Scene::Update()
 {
+    StartPendingGameObjects();
+
     m_fixedUpdateTimer += GetFrameTime();
 
     if (m_fixedUpdateTimer > 1.f / FIXED_UPDATE_FREQUENCY)
@@ -67,12 +66,6 @@ void Scene::Update()
 
         for (int i = m_gameObjects.size() - 1; i >= 0; i--)
         {
-            if (m_gameObjects[i]->IsDestroyed())
-            {
-                m_gameObjectsToDestroy.push_back(m_gameObjects[i]);
-                continue;
-            }
-
             m_gameObjects[i]->FixedUpdate();
         }
     }
@@ -175,6 +168,7 @@ void Scene::AddGameObject(GameObject *newGameObject)
     }
 
     m_gameObjects.push_back(newGameObject);
+    m_gameObjectsToStart.push_back(newGameObject);
 
     if (m_camComp == nullptr)
     {
@@ -225,4 +219,18 @@ GameObject *Scene::FindGameObject(std::string name)
     }
 
     return nullptr;
+}
+
+void Scene::StartPendingGameObjects()
+{
+    std::vector<GameObject *> pending;
+    pending.swap(m_gameObjectsToStart);
+
+    for (GameObject *go : pending)
+    {
+        if (!go->IsDestroyed())
+        {
+            go->Start();
+        }
+    }
 }

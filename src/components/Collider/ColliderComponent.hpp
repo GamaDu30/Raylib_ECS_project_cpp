@@ -25,6 +25,9 @@ protected:
     std::vector<unsigned int> m_collidersCompId;
     raylib::Color m_debugColor;
 
+    float m_staticFriction = 0.6f;
+    float m_dynamicFriction = 0.4f;
+
 public:
     ColliderComponent();
     ~ColliderComponent();
@@ -34,6 +37,7 @@ public:
     virtual void Destroy();
 
     virtual CollisionInfo *GetColInfo() = 0;
+    virtual float GetMomentOfInertia() = 0;
 
     static std::vector<CollisionManifold> GetAllCollisions();
     virtual CollisionManifold IsColliding(ColliderComponent *other) = 0;

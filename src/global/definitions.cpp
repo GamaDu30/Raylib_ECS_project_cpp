@@ -104,6 +104,8 @@ CollisionManifold ColPolyPoly(PolyColInfo *p1, PolyColInfo *p2)
 CollisionManifold ColPolyCircle(PolyColInfo *p, CircleColInfo *c)
 {
     bool isInside = true;
+    CollisionManifold colMani{};
+    colMani.penetration = -1.f;
 
     for (int i = 0; i < p->points.size(); i++)
     {
@@ -115,7 +117,13 @@ CollisionManifold ColPolyCircle(PolyColInfo *p, CircleColInfo *c)
 
         if (c->pos.DistanceSqr(projection) < c->radius * c->radius || c->pos.DistanceSqr(p->points[i]) < c->radius * c->radius)
         {
-            return CollisionManifold();
+            raylib::Vector2 delta = c->pos - projection;
+
+            float distance = delta.Length();
+
+            colMani.normal = delta.Normalize();
+            colMani.penetration = c->radius - distance;
+            colMani.contactPoint = projection;
         }
 
         // check with cross product if the point is on the right side of the edge
@@ -125,7 +133,7 @@ CollisionManifold ColPolyCircle(PolyColInfo *p, CircleColInfo *c)
         }
     }
 
-    return CollisionManifold();
+    return colMani;
 }
 
 bool shouldExit = false;

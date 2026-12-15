@@ -60,12 +60,18 @@ void TransformComponent::CheckForCanvas()
             return;
         }
 
-        curParent = this->m_parent;
+        curParent = curParent->m_parent;
     }
 }
 
 void TransformComponent::SetDataFromTransform(TransformComponent *other)
 {
+    m_pos = other->m_pos;
+    m_scale = other->m_scale;
+    m_rotation = other->m_rotation;
+
+    m_isDirty = true;
+
     // Childrens
     m_children = other->m_children;
 
@@ -142,13 +148,7 @@ void TransformComponent::RemoveChild(int id)
         return;
     }
 
-    TransformComponent *removedChild = m_children.erase(m_children.begin() + id)[0];
-
-    if (removedChild->m_parent == this)
-    {
-        removedChild->m_parent = nullptr;
-        removedChild->m_isDirty = true;
-    }
+    RemoveChild(m_children[id]);
 }
 
 std::vector<TransformComponent *> TransformComponent::GetChildren()

@@ -20,8 +20,6 @@ GameObject::GameObject(std::string name)
     m_curUID++;
 
     AddComponentInternal<TransformComponent>();
-
-    m_isInit = true;
 }
 
 GameObject::~GameObject()
@@ -79,8 +77,14 @@ void GameObject::Destroy()
     SetActive(false);
 }
 
+bool GameObject::IsInit()
+{
+    return m_isInit;
+}
+
 void GameObject::Start()
 {
+    m_isInit = true;
 }
 
 void GameObject::OnUpdate()

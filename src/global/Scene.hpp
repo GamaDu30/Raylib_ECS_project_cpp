@@ -13,6 +13,7 @@ class Scene
     std::string m_name;
 
     std::vector<GameObject *> m_gameObjects;
+    std::vector<GameObject *> m_gameObjectsToStart;
     std::vector<GameObject *> m_gameObjectsToDestroy;
 
     CameraComponent *m_camComp;
@@ -39,6 +40,8 @@ public:
     static Scene *GetScene();
 
     GameObject *FindGameObject(std::string name);
+
+    void StartPendingGameObjects();
 };
 
 template <typename T>
@@ -50,4 +53,4 @@ T *Scene::CreateGameObject(std::string name)
     AddGameObject(newGo);
 
     return newGo;
-}
+};

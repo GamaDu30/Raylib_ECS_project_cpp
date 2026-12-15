@@ -29,6 +29,11 @@ void CircleCollider::Destroy()
     ColliderComponent::Destroy();
 }
 
+float CircleCollider::GetMomentOfInertia()
+{
+    return m_radius * m_radius / 2.f;
+}
+
 CollisionInfo *CircleCollider::GetColInfo()
 {
     return new CircleColInfo(GetPos(), m_radius * m_owner->GetTransform()->GetScale().x);
@@ -36,13 +41,22 @@ CollisionInfo *CircleCollider::GetColInfo()
 
 CollisionManifold CircleCollider::IsColliding(ColliderComponent *other)
 {
-    other->IsColliding(this);
+    return other->IsColliding(this);
 }
 
 CollisionManifold CircleCollider::IsColliding(CircleCollider *other)
 {
     float d = other->m_owner->GetTransform()->GetPos().Distance(this->m_owner->GetTransform()->GetPos());
     ColliderComponent::HandleCollisionState(d <= m_radius + other->m_radius, other);
+
+    std::unique_ptr<CollisionInfo> otherInfo(other->GetColInfo());
+    std::unique_ptr<CollisionInfo> thisInfo(this->GetColInfo());
+
+    CollisionManifold colMani = ColCircleCircle(
+        dynamic_cast<CircleColInfo *>(otherInfo.get()),
+        dynamic_cast<CircleColInfo *>(thisInfo.get()));
+
+    return colMani;
 }
 
 CollisionManifold CircleCollider::IsColliding(RectCollider *other)
@@ -54,7 +68,11 @@ CollisionManifold CircleCollider::IsColliding(RectCollider *other)
         dynamic_cast<PolyColInfo *>(otherInfo.get()),
         dynamic_cast<CircleColInfo *>(thisInfo.get()));
 
+    colMani.normal = -colMani.normal;
+
     ColliderComponent::HandleCollisionState(colMani.penetration >= 0.f, other);
+
+    return colMani;
 }
 
 void CircleCollider::DrawDebug()

@@ -63,6 +63,8 @@ public:
 
     void Destroy();
     bool IsDestroyed() const { return m_isDestroyed; }
+
+    bool IsInit();
 };
 
 template <typename... Components>

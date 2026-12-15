@@ -14,6 +14,7 @@
 #include "components/RigidBodyComponent.hpp"
 #include "components/Renderer/SpriteRenderer.hpp"
 #include "components/Collider/RectCollider.hpp"
+#include "components/Collider/CircleCollider.hpp"
 
 void Init()
 {
@@ -54,11 +55,12 @@ int main()
 	movingCube1->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
 	movingCube1->GetComponent<RigidBodyComponent>()->AddTorque(100000.f);
 
-	GameObject *movingCube2 = scene->CreateGameObject("movingCube2");
-	movingCube2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.65f, SCREEN_H * 0.2f, 0.f);
-	movingCube2->AddComponent<RectCollider>(raylib::Vector2(50, 50));
-	movingCube2->AddComponent<RigidBodyComponent>()->SetVelocity(raylib::Vector2(-1, 2));
-	movingCube2->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
+	GameObject *movingCircle = scene->CreateGameObject("movingCircle");
+	movingCircle->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.65f, SCREEN_H * 0.2f, 0.f);
+	movingCircle->AddComponent<CircleCollider>(10);
+	movingCircle->AddComponent<RigidBodyComponent>()->SetVelocity(raylib::Vector2(-1000, 2));
+	movingCircle->GetComponent<RigidBodyComponent>()->SetMass(100);
+	movingCircle->GetComponent<TransformComponent>()->GetRotation() = PI * 0.2f;
 
 	GameObject *staticCube2 = scene->CreateGameObject("staticCube2");
 	staticCube2->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.2f, SCREEN_H * 0.4f, 0.f);
@@ -76,11 +78,11 @@ int main()
 	staticCube4->AddComponent<RigidBodyComponent>()->UseGravity(false);
 
 	GameObject *staticCube5 = scene->CreateGameObject("staticCube5");
-	staticCube5->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.3f, SCREEN_H * 0.95f, 0.f);
+	staticCube5->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.3f, SCREEN_H * 0.9f, 0.f);
 	staticCube5->AddComponent<RectCollider>(raylib::Vector2(600, 50));
 
 	GameObject *staticCube6 = scene->CreateGameObject("staticCube6");
-	staticCube6->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.1f, SCREEN_H * 0.85f, 0.f);
+	staticCube6->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.1f, SCREEN_H * 0.8f, 0.f);
 	staticCube6->AddComponent<RectCollider>(raylib::Vector2(50, 50));
 
 	GameObject *border = scene->CreateGameObject("border");

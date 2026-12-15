@@ -173,6 +173,12 @@ void RectCollider::Destroy()
     ColliderComponent::Destroy();
 }
 
+float RectCollider::GetMomentOfInertia()
+{
+    raylib::Vector2 size = GetSize();
+    return (size.x * size.x + size.y * size.y) / 12.f;
+}
+
 CollisionInfo *RectCollider::GetColInfo()
 {
     std::vector<raylib::Vector2> localPoints = {

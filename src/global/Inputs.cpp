@@ -40,6 +40,9 @@ void Inputs::Init()
 
         inputMap.insert({curKey, inputVector});
     }
+
+    RegisterInput(KEY_ESCAPE, KeyState::PRESSED, []
+                  { shouldExit = true; });
 }
 
 int Inputs::RegisterInput(KeyboardKey key, KeyState keyState, std::function<void()> method)

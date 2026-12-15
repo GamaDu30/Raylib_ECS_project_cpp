@@ -17,9 +17,7 @@ void RigidBodyComponent::Init(GameObject *owner)
     m_transform = owner->GetTransform();
     UseGravity(true);
 
-    raylib::Vector2 rectSize = m_owner->GetComponent<RectCollider>()->GetSize();
-
-    m_momentOfInertia = m_mass * (rectSize.x * rectSize.x + rectSize.y * rectSize.y) / 12.f;
+    m_momentOfInertia = m_owner->GetComponent<ColliderComponent>()->GetMomentOfInertia() * m_mass;
 }
 
 void RigidBodyComponent::OnUpdate()
