@@ -81,7 +81,16 @@ void GameObject::SetActive(bool active)
 
 void GameObject::Destroy()
 {
+    if (m_isDestroyed)
+        return;
+
     m_isDestroyed = true;
+
+    for (TransformComponent *child : GetTransform()->GetChildren())
+    {
+        child->GetOwner()->Destroy();
+    }
+
     SetActive(false);
 }
 
@@ -138,7 +147,7 @@ void GameObject::FixedUpdate()
         m_components[i]->FixedUpdate();
     }
 
-    OnUpdate();
+    OnFixedUpdate();
 }
 
 void GameObject::LateUpdate()

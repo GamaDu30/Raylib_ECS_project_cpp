@@ -7,6 +7,18 @@
 		"**/.DS_Store": true,
 		"**/*.o": true,
 		"**/*.exe": true,
+		".vscode": true,
+		"bin": true,
+		"build": true,
+		"include": true,
+		".gitattributes": true,
+		".gitignore": true,
+		"AUDIT.md": true,
+		"build-MinGW-W64.bat": true,
+		"build-VisualStudio2022.bat": true,
+		"LICENSE": true,
+		"Makefile": true,
+		"README.md": true
 	},
 	"C_Cpp.default.compilerPath": "E:/Programmes/raylib/w64devkit/bin/g++.exe",
 	"files.associations": {

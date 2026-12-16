@@ -109,7 +109,7 @@ int main()
 	bool slowMotion = false;
 	float d = 0.f;
 
-	while (!shouldExit)
+	while (!shouldExit && !WindowShouldClose())
 	{
 		// staticCube4->GetTransform()->GetPos() = raylib::Vector3(SCREEN_W * 0.5f, SCREEN_H * 0.55f + sin(d * 5) * 20, 0.f);
 		// d += GetFrameTime();

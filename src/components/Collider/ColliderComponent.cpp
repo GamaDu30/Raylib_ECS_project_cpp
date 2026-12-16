@@ -69,12 +69,14 @@ void ColliderComponent::HandleCollisionState(bool curColState, ColliderComponent
     {
         m_collidersCompId.push_back(other->m_UID);
         this->m_owner->OnCollisionEnter(other);
+        other->m_owner->OnCollisionEnter(this);
         m_debugColor = raylib::Color(0, 255, 0, 95);
     }
     else if (isCurrentlyColliding && !curColState)
     {
         m_collidersCompId.erase(std::remove(m_collidersCompId.begin(), m_collidersCompId.end(), other->m_UID), m_collidersCompId.end());
         this->m_owner->OnCollisionExit(other);
+        other->m_owner->OnCollisionExit(this);
         m_debugColor = raylib::Color(255, 0, 0, 95);
     }
 }
