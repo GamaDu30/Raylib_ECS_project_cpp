@@ -15,7 +15,7 @@ void UIRenderComponent::Init(GameObject *owner)
 {
     RenderComponentBase::Init(owner);
 
-    m_rectTransformComp = m_owner->GetComponent<RectTransformComponent>();
+    owner->EnsureRectTransform();
 }
 
 void UIRenderComponent::OnUpdate()
@@ -32,9 +32,9 @@ void UIRenderComponent::OnRender()
 
 raylib::Rectangle UIRenderComponent::GetCollision()
 {
-    if (m_rectTransformComp)
+    if (auto *rect = m_owner->GetRectTransform())
     {
-        return m_rectTransformComp->GetWorldRectangle();
+        return rect->GetWorldRectangle();
     }
 
     return raylib::Rectangle(0, 0, 0, 0);

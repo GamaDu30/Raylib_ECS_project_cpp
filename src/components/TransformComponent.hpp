@@ -47,8 +47,4 @@ public:
 
     const raylib::Matrix GetMatrix();
     void PushMatrix();
-
-    void CheckForCanvas();
-
-    void SetDataFromTransform(TransformComponent *other);
 };

@@ -15,7 +15,7 @@ CanvasComponent::~CanvasComponent()
 void CanvasComponent::Init(GameObject *owner)
 {
     Component::Init(owner);
-    m_owner->AddComponentInternal<RectTransformComponent>();
+    owner->EnsureRectTransform();
 }
 
 void CanvasComponent::OnUpdate()
@@ -78,7 +78,7 @@ raylib::Rectangle CanvasComponent::GetBorder()
 
     if (m_viewMode == ViewMode::WorldSpace)
     {
-        raylib::Vector3 transformPos = m_owner->GetComponent<RectTransformComponent>()->GetPos();
+        raylib::Vector3 transformPos = m_owner->GetTransform()->GetPos();
         border.SetPosition(border.GetPosition() + raylib::Vector2(transformPos.x, transformPos.y));
     }
 

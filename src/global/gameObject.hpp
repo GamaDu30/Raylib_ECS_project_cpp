@@ -10,9 +10,6 @@ class ColliderComponent;
 
 class GameObject
 {
-    friend class TransformComponent;
-    friend class CanvasComponent;
-
     static unsigned int m_curUID;
 
     std::string m_name;
@@ -54,6 +51,8 @@ public:
 
     std::string GetName();
     TransformComponent *GetTransform();
+    RectTransformComponent *GetRectTransform() { return GetComponent<RectTransformComponent>(); }
+    RectTransformComponent *EnsureRectTransform();
 
     virtual void OnCollisionEnter(ColliderComponent *collider);
     virtual void OnCollisionExit(ColliderComponent *collider);
@@ -87,22 +86,6 @@ T *GameObject::AddComponentInternal(Args &&...args)
 {
     T *newComponent = new T(std::forward<Args>(args)...);
 
-    // TransformComponent and RectTransformComponent
-    if constexpr (std::is_same_v<RectTransformComponent, T>)
-    {
-        if (m_transformComp)
-        {
-            newComponent->SetDataFromTransform(m_transformComp);
-            RemoveComponent<TransformComponent>();
-        }
-
-        m_transformComp = newComponent;
-    }
-    else if constexpr (std::is_same_v<T, TransformComponent>)
-    {
-        m_transformComp = newComponent;
-    }
-
     for (ComponentBase *curComponent : m_components)
     {
         if (typeid(*curComponent) == typeid(*newComponent))
@@ -112,6 +95,11 @@ T *GameObject::AddComponentInternal(Args &&...args)
             delete newComponent;
             return nullptr;
         }
+    }
+
+    if constexpr (std::is_same_v<T, TransformComponent>)
+    {
+        m_transformComp = newComponent;
     }
 
     m_components.push_back(newComponent);
@@ -158,7 +146,8 @@ inline void GameObject::RemoveComponent()
     {
         if (comp == m_transformComp)
         {
-            m_transformComp = nullptr;
+            TraceLog(LOG_WARNING, "A GameObject must keep its TransformComponent");
+            return;
         }
 
         m_components.erase(std::remove(m_components.begin(), m_components.end(), comp), m_components.end());

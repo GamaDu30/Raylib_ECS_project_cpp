@@ -42,6 +42,14 @@ TransformComponent *GameObject::GetTransform()
     return m_transformComp;
 }
 
+RectTransformComponent *GameObject::EnsureRectTransform()
+{
+    if (auto *rect = GetRectTransform())
+        return rect;
+
+    return AddComponent<RectTransformComponent>();
+}
+
 void GameObject::OnCollisionEnter(ColliderComponent *collider)
 {
 }
@@ -106,9 +114,11 @@ void GameObject::Update()
         return;
     }
 
-    for (ComponentBase *component : m_components)
+    // Parenting under a canvas can append a RectTransform during this pass.
+    const auto count = m_components.size();
+    for (size_t i = 0; i < count; ++i)
     {
-        component->Update();
+        m_components[i]->Update();
     }
 
     OnUpdate();
@@ -121,9 +131,11 @@ void GameObject::FixedUpdate()
         return;
     }
 
-    for (ComponentBase *component : m_components)
+    // Parenting under a canvas can append a RectTransform during this pass.
+    const auto count = m_components.size();
+    for (size_t i = 0; i < count; ++i)
     {
-        component->FixedUpdate();
+        m_components[i]->FixedUpdate();
     }
 
     OnUpdate();

@@ -2,25 +2,17 @@
 #include "components/Component.hpp"
 #include "components/Renderer/UI/CanvasComponent.hpp"
 #include "global/gameObject.hpp"
-#include "RectTransformComponent.hpp"
-
-RectTransformComponent::RectTransformComponent()
-{
-}
-
-RectTransformComponent::~RectTransformComponent()
-{
-}
 
 void RectTransformComponent::Init(GameObject *owner)
 {
-    TransformComponent::Init(owner);
+    Component::Init(owner);
+    // A whole subtree can be attached to a canvas after construction.
+    for (auto *child : owner->GetTransform()->GetChildren())
+        child->GetOwner()->EnsureRectTransform();
 }
 
 void RectTransformComponent::OnUpdate()
 {
-    TransformComponent::OnUpdate();
-
     if (m_anchorMin.GetX() > m_anchorMax.GetX())
     {
         float tempX = m_anchorMin.GetX();
@@ -34,11 +26,6 @@ void RectTransformComponent::OnUpdate()
         m_anchorMin.SetY(m_anchorMax.GetY());
         m_anchorMax.SetY(tempY);
     }
-}
-
-void RectTransformComponent::Destroy()
-{
-    TransformComponent::Destroy();
 }
 
 raylib::Vector2 &RectTransformComponent::GetAnchorMin()
@@ -80,7 +67,14 @@ raylib::Rectangle RectTransformComponent::GetWorldRectangle()
     }
     else
     {
-        border = dynamic_cast<RectTransformComponent *>(GetParent())->GetWorldRectangle();
+        auto *parent = m_owner->GetTransform()->GetParent();
+        auto *parentRect = parent ? parent->GetOwner()->GetRectTransform() : nullptr;
+        if (!parentRect)
+            return {};
+
+        border = parentRect->GetWorldRectangle();
+        if (border.width <= 0 || border.height <= 0)
+            return {};
     }
 
     raylib::Rectangle finalRect = raylib::Rectangle();
@@ -114,11 +108,9 @@ raylib::Rectangle RectTransformComponent::GetWorldRectangle()
 void RectTransformComponent::DebugRender()
 {
     raylib::Rectangle worldRect = GetWorldRectangle();
+    if (worldRect.width <= 0 || worldRect.height <= 0)
+        return;
+
     worldRect.DrawLines(WHITE, 1);
     DrawText(m_owner->GetName().c_str(), worldRect.GetX() + 8, worldRect.GetY() + 8, 15, WHITE);
-
-    for (TransformComponent *child : GetChildren())
-    {
-        dynamic_cast<RectTransformComponent *>(child)->DebugRender();
-    }
 }

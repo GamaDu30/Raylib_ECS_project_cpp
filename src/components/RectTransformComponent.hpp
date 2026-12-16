@@ -1,11 +1,8 @@
 #pragma once
 
 #include "components/Component.hpp"
-#include "components/TransformComponent.hpp"
 
-class CanvasComponent;
-
-class RectTransformComponent : public TransformComponent
+class RectTransformComponent : public Component<RectTransformComponent>
 {
     // Anchor values are normalized (0 to 1) and represent the percentage of the parent rectangle's size
     raylib::Vector2 m_anchorMin = raylib::Vector2(0, 0);
@@ -15,12 +12,8 @@ class RectTransformComponent : public TransformComponent
     raylib::Vector2 m_pivot = raylib::Vector2(0.5f, 0.5f);
 
 public:
-    RectTransformComponent();
-    ~RectTransformComponent();
-
-    virtual void Init(GameObject *owner) override;
-    virtual void OnUpdate() override;
-    virtual void Destroy() override;
+    void Init(GameObject *owner) override;
+    void OnUpdate() override;
 
     raylib::Vector2 &GetAnchorMin();
     raylib::Vector2 &GetAnchorMax();

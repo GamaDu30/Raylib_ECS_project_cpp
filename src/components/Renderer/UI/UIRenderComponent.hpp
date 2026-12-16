@@ -3,14 +3,8 @@
 #include "global/definitions.hpp"
 #include "components/Renderer/RenderComponentBase.hpp"
 
-class RectTransformComponent;
-class CanvasComponent;
-
 class UIRenderComponent : public RenderComponentBase
 {
-protected:
-    RectTransformComponent *m_rectTransformComp = nullptr;
-
 public:
     UIRenderComponent();
     ~UIRenderComponent();

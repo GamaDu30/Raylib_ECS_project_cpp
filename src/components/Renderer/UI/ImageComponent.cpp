@@ -51,7 +51,7 @@ void ImageComponent::OnRender()
 {
     raylib::Texture2D *texture = Sprites::GetSprite(m_uid, m_imageData.textureName);
     raylib::Rectangle source = raylib::Rectangle(0, 0, texture->GetWidth(), texture->GetHeight());
-    raylib::Rectangle worldRect = m_rectTransformComp->GetWorldRectangle();
+    raylib::Rectangle worldRect = GetCollision();
     raylib::Rectangle dest = worldRect;
 
     if (m_imageData.imageType == ImageType::Filled)
@@ -88,5 +88,5 @@ void ImageComponent::OnRender()
         }
     }
 
-    DrawTexturePro(*texture, source, dest, raylib::Vector2(0, 0), m_rectTransformComp->GetRotation(), m_color);
+    DrawTexturePro(*texture, source, dest, raylib::Vector2(0, 0), m_owner->GetTransform()->GetRotation() * RAD2DEG, m_color);
 }

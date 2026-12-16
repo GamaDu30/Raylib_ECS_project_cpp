@@ -9,6 +9,10 @@ TransformComponent::TransformComponent()
 
 TransformComponent::~TransformComponent()
 {
+    if (m_parent)
+        m_parent->RemoveChild(this);
+    for (auto *child : m_children)
+        child->m_parent = nullptr;
 }
 
 void TransformComponent::Init(GameObject *owner)
@@ -48,47 +52,6 @@ void TransformComponent::UpdateLocalMatrix()
                               MatrixTranslate(m_pos.x, m_pos.y, 0));
 }
 
-void TransformComponent::CheckForCanvas()
-{
-    TransformComponent *curParent = this;
-
-    while (curParent)
-    {
-        if (curParent->m_owner->GetComponent<CanvasComponent>() || curParent->m_owner->GetComponent<RectTransformComponent>())
-        {
-            m_owner->AddComponentInternal<RectTransformComponent>();
-            return;
-        }
-
-        curParent = curParent->m_parent;
-    }
-}
-
-void TransformComponent::SetDataFromTransform(TransformComponent *other)
-{
-    m_pos = other->m_pos;
-    m_scale = other->m_scale;
-    m_rotation = other->m_rotation;
-
-    m_isDirty = true;
-
-    // Childrens
-    m_children = other->m_children;
-
-    for (TransformComponent *child : m_children)
-    {
-        child->SetParent(this);
-    }
-
-    // Parent
-    if (other->m_parent)
-    {
-        m_parent = other->m_parent;
-        m_parent->RemoveChild(other);
-        m_parent->AddChild(this);
-    }
-}
-
 raylib::Vector3 &TransformComponent::GetPos()
 {
     return m_pos;
@@ -119,8 +82,8 @@ void TransformComponent::SetDirty()
 
 void TransformComponent::AddChild(TransformComponent *newChild)
 {
-    m_children.push_back(newChild);
-    newChild->SetParent(this);
+    if (newChild)
+        newChild->SetParent(this);
 }
 
 void TransformComponent::RemoveChild(TransformComponent *childToRemove)
@@ -179,13 +142,24 @@ void TransformComponent::SetParent(TransformComponent *newParent)
         return;
     }
 
+    for (auto *ancestor = newParent; ancestor; ancestor = ancestor->m_parent)
+    {
+        if (ancestor == this)
+            return;
+    }
+
     if (m_parent != nullptr)
     {
         m_parent->RemoveChild(this);
     }
 
     m_parent = newParent;
-    CheckForCanvas();
+    if (m_parent)
+    {
+        m_parent->m_children.push_back(this);
+        if (m_parent->GetOwner()->GetRectTransform())
+            m_owner->EnsureRectTransform();
+    }
 }
 
 TransformComponent *TransformComponent::GetParent()
