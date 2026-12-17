@@ -28,7 +28,8 @@ public:
 
     static void Init();
 
-    static int RegisterInput(KeyboardKey key, KeyState keyState, std::function<void()> method);
+    static std::function<void()> RegisterInput(KeyboardKey key, KeyState keyState, std::function<void()> method);
+    static void UnregisterInput(KeyboardKey key, KeyState keyState, size_t id);
     static void UnregisterInput(KeyboardKey key = KEY_NULL, KeyState keyState = PRESSED);
     static void UnregisterInput(size_t id);
 

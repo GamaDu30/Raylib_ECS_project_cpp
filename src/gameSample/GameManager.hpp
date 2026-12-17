@@ -39,10 +39,12 @@ public:
 
     void Reset();
 
-    int RegisterStateChange(std::function<void(GameState, GameState)> method);
+    std::function<void()> RegisterStateChange(std::function<void(GameState, GameState)> method);
     int UnregisterStateChange(size_t id);
 
     void SetUiReference(UI *ui) { m_ui = ui; }
+
+    void OnUIDestroyed();
 
 protected:
     void OnUpdate() override;

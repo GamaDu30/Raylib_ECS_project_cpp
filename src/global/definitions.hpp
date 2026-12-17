@@ -7,7 +7,7 @@
 
 #define SCREEN_W 1280
 #define SCREEN_H 720
-#define DRAW_DEBUG true
+#define DRAW_DEBUG false
 #define DEBUG_ACCESS true
 #define FIXED_UPDATE_FREQUENCY 60.f
 #define GRAVITY_FORCE 980.f

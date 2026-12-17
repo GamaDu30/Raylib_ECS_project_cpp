@@ -86,6 +86,8 @@ void GameObject::Destroy()
 
     m_isDestroyed = true;
 
+    m_events.DisconnectAll();
+
     for (TransformComponent *child : GetTransform()->GetChildren())
     {
         child->GetOwner()->Destroy();
@@ -97,6 +99,11 @@ void GameObject::Destroy()
 bool GameObject::IsInit()
 {
     return m_isInit;
+}
+
+void GameObject::RegisterEvent(std::function<void()> unregisterMethod)
+{
+    m_events.Add(unregisterMethod);
 }
 
 void GameObject::Start()

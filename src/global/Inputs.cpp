@@ -42,28 +42,24 @@ void Inputs::Init()
     }
 }
 
-int Inputs::RegisterInput(KeyboardKey key, KeyState keyState, std::function<void()> method)
+std::function<void()> Inputs::RegisterInput(KeyboardKey key, KeyState keyState, std::function<void()> method)
 {
-    return inputMap[key][keyState].Add(method);
+    const auto id = inputMap[key][keyState].Add(method);
+
+    return [key, keyState, id]
+    {
+        Inputs::UnregisterInput(key, keyState, id);
+    };
+}
+
+void Inputs::UnregisterInput(KeyboardKey key, KeyState keyState, size_t id)
+{
+    inputMap[key][keyState].Remove(id);
 }
 
 void Inputs::UnregisterInput(KeyboardKey key, KeyState keyState)
 {
     inputMap[key][keyState].Clear();
-}
-
-void Inputs::UnregisterInput(size_t id)
-{
-    for (auto &[key, val] : inputMap)
-    {
-        for (int i = 0; i < 2; i++)
-        {
-            if (val[i].Remove(id))
-            {
-                return;
-            }
-        }
-    }
 }
 
 void Inputs::Update()

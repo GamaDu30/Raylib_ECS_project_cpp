@@ -35,6 +35,11 @@ void GameManager::Start()
     GameObject::Start();
 }
 
+void GameManager::OnUIDestroyed()
+{
+    m_ui = nullptr;
+}
+
 void GameManager::OnUpdate()
 {
 }
@@ -65,13 +70,21 @@ void GameManager::IncrementScore(int score)
 void GameManager::Reset()
 {
     m_score = 0;
-    m_ui->OnScoreChange(m_score);
+
+    if (m_ui)
+    {
+        m_ui->OnScoreChange(m_score);
+    }
+
     SetState(GameState::MENU);
 }
 
-int GameManager::RegisterStateChange(std::function<void(GameState, GameState)> method)
+std::function<void()> GameManager::RegisterStateChange(std::function<void(GameState, GameState)> method)
 {
-    return m_stateChangeCallbacks.Add(method);
+    const auto id = m_stateChangeCallbacks.Add(method);
+
+    return [this, id]
+    { this->UnregisterStateChange(id); };
 }
 
 int GameManager::UnregisterStateChange(size_t id)

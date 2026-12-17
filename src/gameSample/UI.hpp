@@ -14,7 +14,7 @@ class UI : public GameObject
 
 public:
     UI(std::string name = "") : GameObject(name) {}
-    ~UI() {}
+    ~UI() { GameManager::GetInstance()->OnUIDestroyed(); }
 
     void Start() override;
 

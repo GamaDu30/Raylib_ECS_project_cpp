@@ -5,6 +5,8 @@
 #include "components/TransformComponent.hpp"
 #include "components/RectTransformComponent.hpp"
 #include "components/Renderer/UI/CanvasComponent.hpp"
+#include "global/EventSet.hpp"
+#include <functional>
 
 class ColliderComponent;
 
@@ -16,6 +18,8 @@ class GameObject
     std::vector<ComponentBase *> m_components = {};
 
     TransformComponent *m_transformComp = nullptr;
+
+    EventSet m_events;
 
     bool m_isInit = false;
     bool m_isActive = true;
@@ -64,6 +68,8 @@ public:
     bool IsDestroyed() const { return m_isDestroyed; }
 
     bool IsInit();
+
+    void RegisterEvent(std::function<void()> unregisterMethod);
 };
 
 template <typename... Components>

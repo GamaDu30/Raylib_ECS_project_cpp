@@ -9,8 +9,8 @@ void UI::Start()
 {
     GameObject::Start();
 
-    GameManager::GetInstance()->RegisterStateChange([this](GameState oldState, GameState newState)
-                                                    { OnGameStateChange(oldState, newState); });
+    RegisterEvent(GameManager::GetInstance()->RegisterStateChange([this](GameState oldState, GameState newState)
+                                                                  { OnGameStateChange(oldState, newState); }));
     GameManager::GetInstance()->SetUiReference(this);
 
     AddComponent<CanvasComponent>();
