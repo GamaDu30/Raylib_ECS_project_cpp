@@ -116,6 +116,14 @@ T *GameObject::AddComponentInternal(Args &&...args)
     m_components.push_back(newComponent);
     newComponent->Init(this);
 
+    for (ComponentBase *component : m_components)
+    {
+        if (component != newComponent)
+        {
+            component->OnComponentAdded(newComponent);
+        }
+    }
+
     return newComponent;
 }
 
@@ -162,6 +170,12 @@ inline void GameObject::RemoveComponent()
         }
 
         m_components.erase(std::remove(m_components.begin(), m_components.end(), comp), m_components.end());
+
+        for (ComponentBase *component : m_components)
+        {
+            component->OnComponentRemoved(comp);
+        }
+
         delete comp;
         comp = nullptr;
     }

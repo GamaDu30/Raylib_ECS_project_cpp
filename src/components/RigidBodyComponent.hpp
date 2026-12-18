@@ -33,6 +33,9 @@ public:
     virtual void OnFixedUpdate() override;
     virtual void Destroy() override;
 
+    void OnComponentAdded(ComponentBase *component) override;
+    void OnComponentRemoved(ComponentBase *component) override;
+
     void IntegrateForces();
     void ApplyForces();
 
@@ -53,6 +56,8 @@ public:
     float GetRestitution();
 
     void AddTorque(float torque);
+
+    void RecalculateInertia();
     void SetMomentOfInertia(float value);
     float GetMomentOfInertia();
 };

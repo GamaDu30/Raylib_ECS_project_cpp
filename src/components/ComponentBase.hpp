@@ -45,6 +45,9 @@ public:
 
     unsigned int GetUID();
 
+    virtual void OnComponentAdded(ComponentBase *component) {}
+    virtual void OnComponentRemoved(ComponentBase *component) {}
+
     template <typename T>
     static std::vector<T *> GetInstancesOfType()
     {

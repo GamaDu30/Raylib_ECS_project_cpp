@@ -17,7 +17,7 @@ void RigidBodyComponent::Init(GameObject *owner)
     m_transform = owner->GetTransform();
     UseGravity(true);
 
-    m_momentOfInertia = m_owner->GetComponent<ColliderComponent>()->GetMomentOfInertia() * m_mass;
+    RecalculateInertia();
 }
 
 void RigidBodyComponent::OnUpdate()
@@ -34,6 +34,14 @@ void RigidBodyComponent::OnFixedUpdate()
 
 void RigidBodyComponent::Destroy()
 {
+}
+
+void RigidBodyComponent::OnComponentAdded(ComponentBase *component)
+{
+    if (dynamic_cast<ColliderComponent *>(component))
+    {
+        RecalculateInertia();
+    }
 }
 
 void RigidBodyComponent::IntegrateForces()
@@ -104,6 +112,9 @@ float RigidBodyComponent::GetAngularVelocity()
 void RigidBodyComponent::SetMass(float value)
 {
     m_mass = value;
+
+    if (m_owner)
+        RecalculateInertia();
 }
 
 float RigidBodyComponent::GetMass()
@@ -124,6 +135,24 @@ float RigidBodyComponent::GetRestitution()
 void RigidBodyComponent::AddTorque(float torque)
 {
     m_torque += torque;
+}
+
+void RigidBodyComponent::RecalculateInertia()
+{
+    auto *collider =
+        m_owner->GetComponent<ColliderComponent>();
+
+    m_momentOfInertia = collider
+                            ? collider->GetMomentOfInertia() * m_mass
+                            : 0.0f;
+}
+
+void RigidBodyComponent::OnComponentRemoved(ComponentBase *component)
+{
+    if (dynamic_cast<ColliderComponent *>(component))
+    {
+        RecalculateInertia();
+    }
 }
 
 void RigidBodyComponent::SetMomentOfInertia(float value)
