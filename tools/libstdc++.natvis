@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+  <!-- w64devkit ships GDB without Python support for libstdc++ pretty-printers. -->
+  <Type Name="std::string">
+    <AlternativeType Name="std::__cxx11::basic_string&lt;char,*,*&gt;" />
+    <DisplayString>{_M_dataplus._M_p,s}</DisplayString>
+    <Expand>
+      <Item Name="[length]">_M_string_length</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="std::vector&lt;*,*&gt;">
+    <DisplayString>size = {_M_impl._M_finish - _M_impl._M_start}, capacity = {_M_impl._M_end_of_storage - _M_impl._M_start}</DisplayString>
+    <Expand>
+      <ArrayItems>
+        <Size>_M_impl._M_finish - _M_impl._M_start</Size>
+        <ValuePointer>_M_impl._M_start</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+</AutoVisualizer>

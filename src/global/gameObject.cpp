@@ -7,6 +7,7 @@
 #include "components/Renderer/RectRenderer.hpp"
 
 unsigned int GameObject::m_curUID = 0;
+std::vector<GameObject *> GameObject::m_persistentObjects = {};
 
 GameObject::GameObject(std::string name)
 {
@@ -106,6 +107,16 @@ void GameObject::RegisterEvent(std::function<void()> unregisterMethod)
     m_events.Add(unregisterMethod);
 }
 
+void GameObject::DestroyPersistentObjects()
+{
+    for (GameObject *go : m_persistentObjects)
+    {
+        delete go;
+    }
+
+    m_persistentObjects.clear();
+}
+
 void GameObject::Start()
 {
     m_isInit = true;
@@ -121,6 +132,11 @@ void GameObject::OnFixedUpdate()
 
 void GameObject::OnLateUpdate()
 {
+}
+
+void GameObject::DontDestroyOnLoad()
+{
+    m_persistentObjects.push_back(this);
 }
 
 void GameObject::Update()

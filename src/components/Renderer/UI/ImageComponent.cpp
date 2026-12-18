@@ -15,6 +15,7 @@ ImageComponent::ImageComponent(ImageData data)
 
 ImageComponent::~ImageComponent()
 {
+    Sprites::OnRendererDeleted(m_uid);
 }
 
 void ImageComponent::Init(GameObject *owner)

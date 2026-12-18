@@ -13,6 +13,7 @@ class ColliderComponent;
 class GameObject
 {
     static unsigned int m_curUID;
+    static std::vector<GameObject *> m_persistentObjects;
 
     std::string m_name;
     std::vector<ComponentBase *> m_components = {};
@@ -32,6 +33,8 @@ protected:
     virtual void OnUpdate();
     virtual void OnFixedUpdate();
     virtual void OnLateUpdate();
+
+    void DontDestroyOnLoad();
 
 public:
     GameObject(std::string name = "");
@@ -70,6 +73,8 @@ public:
     bool IsInit();
 
     void RegisterEvent(std::function<void()> unregisterMethod);
+
+    static void DestroyPersistentObjects();
 };
 
 template <typename... Components>

@@ -6,10 +6,8 @@ GameManager *GameManager::m_instance = nullptr;
 
 GameManager::GameManager(std::string name) : GameObject(name)
 {
-    if (m_instance == nullptr)
-    {
-        m_instance = this;
-    }
+    m_instance = this;
+    DontDestroyOnLoad();
 }
 
 GameManager::~GameManager()

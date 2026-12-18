@@ -24,6 +24,8 @@
             ],
             "windows": {
               "miDebuggerPath": "gdb.exe",
+              "visualizerFile": "${workspaceFolder}/tools/libstdc++.natvis",
+              "showDisplayString": true
             },
             "osx": {
               "program": "${workspaceFolder}/bin/Debug/${workspaceFolderBasename}",

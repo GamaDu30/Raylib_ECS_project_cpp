@@ -135,6 +135,9 @@ int main()
 		Scene::GetScene()->Render();
 	}
 
+	delete Scene::GetScene();
+	GameObject::DestroyPersistentObjects();
+
 	CloseWindow();
 	return 0;
 }
