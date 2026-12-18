@@ -3,6 +3,7 @@
 #include "components/TransformComponent.hpp"
 #include "components/Collider/RectCollider.hpp"
 #include "components/CameraComponent.hpp"
+#include <cmath>
 #include <memory>
 
 CircleCollider::CircleCollider(float radius, raylib::Vector2 offset)
@@ -39,6 +40,13 @@ CollisionInfo *CircleCollider::GetColInfo()
     return new CircleColInfo(GetPos(), m_radius * m_owner->GetTransform()->GetScale().x);
 }
 
+CircleColInfo CircleCollider::GetWorldColInfo()
+{
+    const auto world = m_owner->GetTransform()->GetMatrix();
+    const float xScale = std::hypot(world.m0, world.m1);
+    return CircleColInfo(Vector2Transform(m_offset, world), m_radius * xScale);
+}
+
 CollisionManifold CircleCollider::IsColliding(ColliderComponent *other)
 {
     return other->IsColliding(this);
@@ -46,16 +54,11 @@ CollisionManifold CircleCollider::IsColliding(ColliderComponent *other)
 
 CollisionManifold CircleCollider::IsColliding(CircleCollider *other)
 {
-    float d = other->m_owner->GetTransform()->GetPos().Distance(this->m_owner->GetTransform()->GetPos());
-    ColliderComponent::HandleCollisionState(d <= m_radius + other->m_radius, other);
+    CircleColInfo otherInfo = other->GetWorldColInfo();
+    CircleColInfo thisInfo = GetWorldColInfo();
+    CollisionManifold colMani = ColCircleCircle(&otherInfo, &thisInfo);
 
-    std::unique_ptr<CollisionInfo> otherInfo(other->GetColInfo());
-    std::unique_ptr<CollisionInfo> thisInfo(this->GetColInfo());
-
-    CollisionManifold colMani = ColCircleCircle(
-        dynamic_cast<CircleColInfo *>(otherInfo.get()),
-        dynamic_cast<CircleColInfo *>(thisInfo.get()));
-
+    HandleCollisionState(colMani.penetration >= 0.f, other);
     return colMani;
 }
 

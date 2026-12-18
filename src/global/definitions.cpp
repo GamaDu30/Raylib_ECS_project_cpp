@@ -4,6 +4,7 @@
 #include "components/Collider/CircleCollider.hpp"
 #include "components/Collider/RectCollider.hpp"
 #include <array>
+#include <cmath>
 
 raylib::Vector2 GetAnchorOffset(Anchor anchor)
 {
@@ -43,8 +44,23 @@ raylib::Vector3 ToVec3(raylib::Vector2 vec2)
 
 CollisionManifold ColCircleCircle(CircleColInfo *c1, CircleColInfo *c2)
 {
-    // return c1->pos.DistanceSqr(c2->pos) < std::powf(c1->radius + c2->radius, 2);
-    return CollisionManifold();
+    CollisionManifold manifold{};
+    const raylib::Vector2 delta = c1->pos - c2->pos;
+    const float distance = std::hypot(delta.x, delta.y);
+    manifold.penetration = c1->radius + c2->radius - distance;
+    if (manifold.penetration < 0.f)
+    {
+        return manifold;
+    }
+
+    // The solver pushes object1 along this normal and object2 against it.
+    manifold.normal = distance > 0.f
+                          ? raylib::Vector2(delta.x / distance, delta.y / distance)
+                          : raylib::Vector2(1.f, 0.f);
+    const raylib::Vector2 surface1 = c1->pos - manifold.normal * c1->radius;
+    const raylib::Vector2 surface2 = c2->pos + manifold.normal * c2->radius;
+    manifold.contactPoint = surface1 + (surface2 - surface1) * 0.5f;
+    return manifold;
 }
 
 CollisionManifold ColPolyPoly(PolyColInfo *p1, PolyColInfo *p2)

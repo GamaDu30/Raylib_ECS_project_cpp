@@ -6,6 +6,8 @@ class CircleCollider : public ColliderComponent
 {
     float m_radius;
 
+    CircleColInfo GetWorldColInfo();
+
 protected:
     virtual CollisionManifold IsColliding(ColliderComponent *other);
     virtual CollisionManifold IsColliding(CircleCollider *other);
