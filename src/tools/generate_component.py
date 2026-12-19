@@ -1,49 +1,71 @@
-import sys
 import os
+import re
+import sys
+from pathlib import Path, PureWindowsPath
+
+
+CPP_KEYWORDS = set("""
+alignas alignof and and_eq asm auto bitand bitor bool break case catch char
+char8_t char16_t char32_t class compl concept const consteval constexpr constinit
+const_cast continue co_await co_return co_yield decltype default delete do double
+dynamic_cast else enum explicit export extern false float for friend goto if inline
+int long mutable namespace new noexcept not not_eq nullptr operator or or_eq private
+protected public register reinterpret_cast requires return short signed sizeof
+static static_assert static_cast struct switch template this thread_local throw
+true try typedef typeid typename union unsigned using virtual void volatile
+wchar_t while xor xor_eq
+""".split())
+
 
 def generate_component_class(name, subpath):
-    # Base path : dossier "src"
-    base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    if (not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name) or "__" in name
+            or name in CPP_KEYWORDS or PureWindowsPath(name).is_reserved()):
+        raise ValueError(f"Nom de classe invalide ou réservé : {name}")
 
-    # Retirer le préfixe "src" dans subpath si présent
-    if subpath.startswith("src" + os.sep):
-        subpath = subpath[len("src" + os.sep):]
+    base_path = Path(__file__).resolve().parents[1]
+    relative = PureWindowsPath(subpath)
+    if relative.anchor or any(":" in part or part.endswith((".", " "))
+                              for part in relative.parts):
+        raise ValueError("Chemin relatif attendu sous src, sans '..'.")
 
-    target_path = os.path.join(base_path, subpath) if subpath else base_path
-    os.makedirs(target_path, exist_ok=True)
+    # VS Code fournit le dossier relatif à la racine du projet.
+    parts = relative.parts
+    if parts and parts[0] == "src":
+        parts = parts[1:]
+    target_path = base_path.joinpath(*parts).resolve()
+    if not target_path.is_relative_to(base_path):
+        raise ValueError("Le dossier cible sort de src.")
 
-    hpp_path = os.path.join(target_path, f"{name}.hpp")
-    cpp_path = os.path.join(target_path, f"{name}.cpp")
+    hpp_path = target_path / f"{name}.hpp"
+    cpp_path = target_path / f"{name}.cpp"
+    for path in (hpp_path, cpp_path):
+        if os.path.lexists(path):
+            raise FileExistsError(f"Fichier déjà présent : {path}")
 
     hpp_content = f"""#pragma once
 
 #include "components/Component.hpp"
 
-class {name}  public ComponentBase
+class {name} : public Component<{name}>
 {{
-public:
-    {name}();
-    ~{name}() override;
+protected:
+    void OnUpdate() override;
 
-    void Init(GameObject* owner) override;
-    void Update() override;
+public:
+    void Init(GameObject *owner) override;
     void Destroy() override;
 }};
 """
 
     cpp_content = f"""#include "{name}.hpp"
 
-{name}::{name}() {{}}
-
-{name}::~{name}() {{}}
-
-void {name}::Init(GameObject* owner)
+void {name}::Init(GameObject *owner)
 {{
-    Component::Init(owner);
+    Component<{name}>::Init(owner);
     // Custom init
 }}
 
-void {name}::Update()
+void {name}::OnUpdate()
 {{
     // Custom update
 }}
@@ -51,23 +73,29 @@ void {name}::Update()
 void {name}::Destroy()
 {{
     // Custom destroy
+    Component<{name}>::Destroy();
 }}
 """
 
-    with open(hpp_path, "w") as hpp_file:
-        hpp_file.write(hpp_content)
+    target_path.mkdir(parents=True, exist_ok=True)
+    created = []
+    try:
+        for path, content in ((hpp_path, hpp_content), (cpp_path, cpp_content)):
+            with path.open("x", encoding="utf-8") as output:
+                created.append(path)
+                output.write(content)
+    except OSError:
+        # Si la seconde création échoue, conserver tout fichier préexistant.
+        for path in created:
+            path.unlink(missing_ok=True)
+        raise
 
-    with open(cpp_path, "w") as cpp_file:
-        cpp_file.write(cpp_content)
-
-    print(f"✅ Fichiers générés dans {target_path}: {name}.hpp, {name}.cpp")
+    print(f"Fichiers générés dans {target_path}: {name}.hpp, {name}.cpp")
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        print("Usage: python generate_component.py NomClasse chemin/relatif")
-    else:
-        print("ARG 2")
-        print(sys.argv[2])
-        class_name = sys.argv[1]
-        relative_path = sys.argv[2]
-        generate_component_class(class_name, relative_path)
+        sys.exit("Usage: python generate_component.py NomClasse chemin/relatif")
+    try:
+        generate_component_class(sys.argv[1], sys.argv[2])
+    except (ValueError, OSError, RuntimeError) as error:
+        sys.exit(f"Erreur : {error}")
