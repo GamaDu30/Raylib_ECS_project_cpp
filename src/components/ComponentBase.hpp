@@ -42,7 +42,7 @@ public:
     GameObject *GetOwner();
 
     bool GetActive();
-    void SetActive(bool active);
+    virtual void SetActive(bool active);
 
     unsigned int GetUID();
 

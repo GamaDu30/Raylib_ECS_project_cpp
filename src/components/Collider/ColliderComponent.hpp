@@ -17,16 +17,15 @@ struct CollisionManifold
 
 class ColliderComponent : public Component<ColliderComponent>
 {
-    static unsigned int m_curUID;
-
 protected:
     raylib::Vector2 m_offset;
-    unsigned int m_UID;
     std::vector<unsigned int> m_collidersCompId;
     raylib::Color m_debugColor;
 
     float m_staticFriction = 0.6f;
     float m_dynamicFriction = 0.4f;
+
+    void ClearCollision();
 
 public:
     ColliderComponent();
@@ -44,9 +43,13 @@ public:
     virtual CollisionManifold IsColliding(CircleCollider *other) = 0;
     virtual CollisionManifold IsColliding(RectCollider *other) = 0;
 
+    void SetActive(bool active) override;
+
     raylib::Vector2 GetPos();
 
     void HandleCollisionState(bool curColState, ColliderComponent *other);
+
+    void RemoveColliderUID(size_t uid);
 
     virtual void DrawDebug() = 0;
 };

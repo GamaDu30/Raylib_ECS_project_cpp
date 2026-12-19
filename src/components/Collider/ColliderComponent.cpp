@@ -6,17 +6,39 @@
 #include "components/CameraComponent.hpp"
 #include "global/Scene.hpp"
 
-unsigned int ColliderComponent::m_curUID = 0;
+void ColliderComponent::ClearCollision()
+{
+    std::vector<ColliderComponent *> colliderList = Component::GetInstancesAssignable<ColliderComponent>();
+
+    for (unsigned int uid : m_collidersCompId)
+    {
+        auto it = std::find_if(colliderList.begin(), colliderList.end(),
+                               [uid](ColliderComponent *collider)
+                               {
+                                   return collider->m_uid == uid;
+                               });
+
+        if (it != colliderList.end())
+        {
+            ColliderComponent *other = *it;
+
+            other->RemoveColliderUID(m_uid);
+            other->m_owner->OnCollisionExit(this);
+        }
+    }
+
+    m_collidersCompId.clear();
+}
 
 ColliderComponent::ColliderComponent()
 {
-    m_UID = m_curUID++;
     m_collidersCompId = std::vector<unsigned int>();
     m_debugColor = raylib::Color(255, 0, 0, 95);
 }
 
 ColliderComponent::~ColliderComponent()
 {
+    ClearCollision();
 }
 
 void ColliderComponent::Init(GameObject *owner)
@@ -42,7 +64,7 @@ std::vector<CollisionManifold> ColliderComponent::GetAllCollisions()
     {
         for (size_t j = i + 1; j < colliders.size(); j++)
         {
-            if (!colliders[i]->GetOwner()->IsInit() || !colliders[j]->GetOwner()->IsInit())
+            if (!colliders[i]->GetOwner()->IsInit() || !colliders[j]->GetOwner()->IsInit() || colliders[i]->GetOwner() == colliders[j]->GetOwner() || !colliders[i]->GetActive() || !colliders[j]->GetActive())
                 continue;
 
             CollisionManifold colMani = colliders[i]->IsColliding(colliders[j]);
@@ -53,6 +75,16 @@ std::vector<CollisionManifold> ColliderComponent::GetAllCollisions()
     }
 
     return colManifolds;
+}
+
+void ColliderComponent::SetActive(bool active)
+{
+    Component::SetActive(active);
+
+    if (!active)
+    {
+        ClearCollision();
+    }
 }
 
 raylib::Vector2 ColliderComponent::GetPos()
@@ -69,20 +101,36 @@ raylib::Vector2 ColliderComponent::GetPos()
 void ColliderComponent::HandleCollisionState(bool curColState, ColliderComponent *other)
 {
     // Check if Collider UID is already in vector (this means they're already colliding)
-    bool isCurrentlyColliding = std::find(m_collidersCompId.begin(), m_collidersCompId.end(), other->m_UID) != m_collidersCompId.end();
+    bool isCurrentlyColliding = std::find(m_collidersCompId.begin(), m_collidersCompId.end(), other->m_uid) != m_collidersCompId.end();
 
     if (!isCurrentlyColliding && curColState)
     {
-        m_collidersCompId.push_back(other->m_UID);
+        m_collidersCompId.push_back(other->m_uid);
+        other->m_collidersCompId.push_back(m_uid);
+
         this->m_owner->OnCollisionEnter(other);
         other->m_owner->OnCollisionEnter(this);
+
         m_debugColor = raylib::Color(0, 255, 0, 95);
     }
     else if (isCurrentlyColliding && !curColState)
     {
-        m_collidersCompId.erase(std::remove(m_collidersCompId.begin(), m_collidersCompId.end(), other->m_UID), m_collidersCompId.end());
+        RemoveColliderUID(other->m_uid);
+        other->RemoveColliderUID(m_uid);
+
         this->m_owner->OnCollisionExit(other);
         other->m_owner->OnCollisionExit(this);
+
         m_debugColor = raylib::Color(255, 0, 0, 95);
+    }
+}
+
+void ColliderComponent::RemoveColliderUID(size_t uid)
+{
+    auto id = std::find(m_collidersCompId.begin(), m_collidersCompId.end(), uid);
+
+    if (id != m_collidersCompId.end())
+    {
+        m_collidersCompId.erase(id);
     }
 }

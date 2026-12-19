@@ -40,6 +40,12 @@ void PhysicsSolver::ResolveCollision(CollisionManifold colMani)
     RigidBodyComponent *rb1 = colMani.object1->GetComponent<RigidBodyComponent>();
     RigidBodyComponent *rb2 = colMani.object2->GetComponent<RigidBodyComponent>();
 
+    if (!rb1->GetActive())
+        rb1 = nullptr;
+
+    if (!rb2->GetActive())
+        rb2 = nullptr;
+
     raylib::Vector2 velocity1 = (rb1 != nullptr) ? rb1->GetVelocity() : 0.f;
     raylib::Vector2 velocity2 = (rb2 != nullptr) ? rb2->GetVelocity() : 0.f;
 
