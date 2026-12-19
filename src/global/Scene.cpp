@@ -23,8 +23,7 @@ Scene::Scene(std::string name)
     m_name = name;
     m_gameObjects = {};
     m_gameObjectsToDestroy = {};
-    m_camComp = nullptr;
-    m_searchForCam = true;
+    m_renderCam = nullptr;
 
     if (m_curScene == nullptr)
     {
@@ -114,12 +113,8 @@ void Scene::Render()
     BeginDrawing();
     ClearBackground(BLACK);
 
-    if (m_camComp == nullptr && m_searchForCam)
-    {
-        SetCam();
-    }
-
-    CameraComponent::GetMainCam()->PushMatrix();
+    if (m_renderCam && m_renderCam->GetActive())
+        m_renderCam->PushMatrix();
 
     // GameObject render
     std::vector<RenderComponent *> m_renderers = ComponentBase::GetInstancesAssignable<RenderComponent>();
@@ -135,7 +130,8 @@ void Scene::Render()
         renderComp->Render();
     }
 
-    rlPopMatrix();
+    if (m_renderCam && m_renderCam->GetActive())
+        rlPopMatrix();
 
     // UI
     for (CanvasComponent *canvasComp : ComponentBase::GetInstancesOfType<CanvasComponent>())
@@ -169,11 +165,6 @@ void Scene::AddGameObject(GameObject *newGameObject)
 
     m_gameObjects.push_back(newGameObject);
     m_gameObjectsToStart.push_back(newGameObject);
-
-    if (m_camComp == nullptr)
-    {
-        m_searchForCam = true;
-    }
 }
 
 void Scene::RemoveGameObject(GameObject *gameObject)
@@ -185,22 +176,22 @@ void Scene::RemoveGameObject(GameObject *gameObject)
     }
 }
 
-void Scene::SetCam()
+CameraComponent *Scene::GetCam()
 {
-    m_searchForCam = false;
-
-    std::vector<CameraComponent *> camComp = ComponentBase::GetInstancesOfType<CameraComponent>();
-    m_camComp = camComp.empty() ? nullptr : camComp[0];
-
-    if (m_camComp == nullptr)
-    {
-        TraceLog(LOG_WARNING, "No Cam found for the scene");
-    }
+    return m_renderCam;
 }
 
-CameraComponent *Scene::GetMainCam()
+void Scene::SetCam(CameraComponent *camComp)
 {
-    return m_camComp;
+    m_renderCam = camComp;
+}
+
+void Scene::ClearCam(size_t camUID)
+{
+    if (m_renderCam != nullptr && m_renderCam->GetUID() == camUID)
+    {
+        m_renderCam = nullptr;
+    }
 }
 
 Scene *Scene::GetScene()

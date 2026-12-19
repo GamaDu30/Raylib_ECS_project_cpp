@@ -13,6 +13,8 @@ class ColliderComponent;
 class GameObject
 {
     static unsigned int m_curUID;
+    unsigned int m_uid;
+
     static std::vector<GameObject *> m_persistentObjects;
 
     std::string m_name;
@@ -75,6 +77,8 @@ public:
     void RegisterEvent(std::function<void()> unregisterMethod);
 
     static void DestroyPersistentObjects();
+
+    size_t GetUID();
 };
 
 template <typename... Components>

@@ -20,8 +20,6 @@ class CameraComponent : public Component<CameraComponent>
     void UpdateMatrix();
 
 public:
-    static CameraComponent *m_mainCam;
-    static CameraComponent *GetMainCam();
     void PushMatrix();
 
     raylib::Matrix m_matrix;
@@ -35,6 +33,7 @@ public:
     void SetPos(raylib::Vector2 pos);
     void SetBgColor(raylib::Color color) { m_bgColor = color; }
     void SetTarget(TransformComponent *target);
+    void ClearTarget(size_t uid);
 
     raylib::Vector2 GetMousePos();
 };

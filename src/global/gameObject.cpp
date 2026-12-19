@@ -5,6 +5,8 @@
 #include "components/Renderer/RenderComponent.hpp"
 #include "components/Collider/ColliderComponent.hpp"
 #include "components/Renderer/RectRenderer.hpp"
+#include "components/CameraComponent.hpp"
+#include "global/Scene.hpp"
 
 unsigned int GameObject::m_curUID = 0;
 std::vector<GameObject *> GameObject::m_persistentObjects = {};
@@ -12,6 +14,7 @@ std::vector<GameObject *> GameObject::m_persistentObjects = {};
 GameObject::GameObject(std::string name)
 {
     m_name = name;
+    m_uid = m_curUID;
 
     if (m_name == "")
     {
@@ -25,6 +28,10 @@ GameObject::GameObject(std::string name)
 
 GameObject::~GameObject()
 {
+    if (Scene::GetScene() != nullptr)
+        if (Scene::GetScene()->GetCam() != nullptr)
+            Scene::GetScene()->GetCam()->ClearTarget(m_uid);
+
     for (int i = m_components.size() - 1; i >= 0; i--)
     {
         delete m_components[i];
@@ -115,6 +122,11 @@ void GameObject::DestroyPersistentObjects()
     }
 
     m_persistentObjects.clear();
+}
+
+size_t GameObject::GetUID()
+{
+    return m_uid;
 }
 
 void GameObject::Start()

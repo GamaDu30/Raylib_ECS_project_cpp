@@ -4,6 +4,7 @@
 #include "RectCollider.hpp"
 #include "components/CameraComponent.hpp"
 #include "components/Collider/CircleCollider.hpp"
+#include "global/Scene.hpp"
 #include <memory>
 #include <limits>
 
@@ -137,12 +138,11 @@ namespace
                 tangent * tangentProjection;
         }
 
-        if (CameraComponent::GetMainCam() != nullptr)
-        {
-            contactPoint = Vector2Transform(
-                contactPoint,
-                MatrixInvert(CameraComponent::GetMainCam()->m_matrix));
-        }
+        CameraComponent *cam = Scene::GetScene()->GetCam();
+
+        contactPoint = Vector2Transform(
+            contactPoint,
+            MatrixInvert(cam ? cam->m_matrix : MatrixIdentity()));
 
         return contactPoint;
     }
@@ -192,10 +192,8 @@ CollisionInfo *RectCollider::GetColInfo()
         curPoint -= m_size * 0.5f;
         curPoint = Vector2Transform(curPoint, m_owner->GetTransform()->GetMatrix());
 
-        if (CameraComponent::GetMainCam() != nullptr)
-        {
-            curPoint = Vector2Transform(curPoint, CameraComponent::GetMainCam()->m_matrix);
-        }
+        CameraComponent *cam = Scene::GetScene()->GetCam();
+        curPoint = Vector2Transform(curPoint, cam ? cam->m_matrix : MatrixIdentity());
     }
 
     return new PolyColInfo(localPoints);

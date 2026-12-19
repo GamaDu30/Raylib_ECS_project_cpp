@@ -16,8 +16,7 @@ class Scene
     std::vector<GameObject *> m_gameObjectsToStart;
     std::vector<GameObject *> m_gameObjectsToDestroy;
 
-    CameraComponent *m_camComp;
-    bool m_searchForCam;
+    CameraComponent *m_renderCam;
 
     float m_fixedUpdateTimer = 0.f;
 
@@ -34,9 +33,10 @@ public:
     void AddGameObject(GameObject *newGameObject);
     void RemoveGameObject(GameObject *gameObject);
 
-    void SetCam();
+    CameraComponent *GetCam();
+    void SetCam(CameraComponent *camComp);
+    void ClearCam(size_t camUID);
 
-    CameraComponent *GetMainCam();
     static Scene *GetScene();
 
     GameObject *FindGameObject(std::string name);

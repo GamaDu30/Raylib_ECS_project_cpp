@@ -57,6 +57,11 @@ GameObject *ComponentBase::GetOwner()
     return m_owner;
 }
 
+bool ComponentBase::GetActive()
+{
+    return m_isActive;
+}
+
 void ComponentBase::SetActive(bool active)
 {
     m_isActive = active;

@@ -4,6 +4,7 @@
 #include "global/gameObject.hpp"
 #include "components/TransformComponent.hpp"
 #include "components/CameraComponent.hpp"
+#include "global/Scene.hpp"
 
 unsigned int ColliderComponent::m_curUID = 0;
 
@@ -57,7 +58,9 @@ raylib::Vector2 ColliderComponent::GetPos()
         m_owner->GetTransform()->GetPos().x + m_offset.x * 2,
         m_owner->GetTransform()->GetPos().y + m_offset.y * 2);
 
-    return Vector2Transform(pos, CameraComponent::GetMainCam()->m_matrix);
+    CameraComponent *cam = Scene::GetScene()->GetCam();
+
+    return Vector2Transform(pos, cam ? cam->m_matrix : MatrixIdentity());
 }
 
 void ColliderComponent::HandleCollisionState(bool curColState, ColliderComponent *other)

@@ -1,26 +1,28 @@
 #include "components/CameraComponent.hpp"
 #include "global/gameObject.hpp"
 #include "components/TransformComponent.hpp"
-
-CameraComponent *CameraComponent::m_mainCam = nullptr;
+#include "global/Scene.hpp"
 
 CameraComponent::CameraComponent(Color bgColor)
 {
     m_zoom = 1;
+    m_lastZoom = m_zoom;
     m_rotation = 0.f;
+    m_lastRotation = m_rotation;
 
     m_bgColor = bgColor;
 
     m_matrix = MatrixIdentity();
 
-    if (m_mainCam == nullptr)
+    if (Scene::GetScene()->GetCam() == nullptr)
     {
-        m_mainCam = this;
+        Scene::GetScene()->SetCam(this);
     }
 }
 
 CameraComponent::~CameraComponent()
 {
+    Scene::GetScene()->ClearCam(m_uid);
 }
 
 void CameraComponent::UpdateMatrix()
@@ -68,20 +70,16 @@ void CameraComponent::PushMatrix()
 {
     rlPushMatrix();
 
-    if (m_mainCam != nullptr)
+    if (m_target == nullptr)
     {
-
-        if (m_target == nullptr)
-        {
-            rlMultMatrixf(m_mainCam->m_matrix.ToFloatV().v);
-        }
-        else
-        {
-            rlTranslatef(-m_target->GetPos().x + SCREEN_W * 0.5f, -m_target->GetPos().y + SCREEN_H * 0.5f, 0);
-        }
+        rlMultMatrixf(this->m_matrix.ToFloatV().v);
+    }
+    else
+    {
+        rlTranslatef(-m_target->GetPos().x + SCREEN_W * 0.5f, -m_target->GetPos().y + SCREEN_H * 0.5f, 0);
     }
 
-    ClearBackground(m_mainCam->m_bgColor);
+    ClearBackground(this->m_bgColor);
 }
 raylib::Vector2 CameraComponent::GetMousePos()
 {
@@ -96,12 +94,10 @@ void CameraComponent::SetTarget(TransformComponent *target)
     m_target = target;
 }
 
-CameraComponent *CameraComponent::GetMainCam()
+void CameraComponent::ClearTarget(size_t uid)
 {
-    if (m_mainCam == nullptr)
+    if (m_target != nullptr && m_target->GetOwner() != nullptr && m_target->GetOwner()->GetUID() == uid)
     {
-        m_mainCam = new CameraComponent();
+        m_target = nullptr;
     }
-
-    return m_mainCam;
 }
