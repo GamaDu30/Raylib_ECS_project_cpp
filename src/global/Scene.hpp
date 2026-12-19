@@ -30,7 +30,6 @@ public:
 
     template <typename T = GameObject>
     T *CreateGameObject(std::string name = "");
-    void AddGameObject(GameObject *newGameObject);
     void RemoveGameObject(GameObject *gameObject);
 
     CameraComponent *GetCam();
@@ -50,7 +49,9 @@ T *Scene::CreateGameObject(std::string name)
     static_assert(std::is_base_of_v<GameObject, T>, "(Scene::CreateGameObject) T must inherit from GameObject");
 
     T *newGo = new T(name);
-    AddGameObject(newGo);
+
+    m_gameObjects.push_back(newGo);
+    m_gameObjectsToStart.push_back(newGo);
 
     return newGo;
 };

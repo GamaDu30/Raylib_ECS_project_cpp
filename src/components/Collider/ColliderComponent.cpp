@@ -42,6 +42,9 @@ std::vector<CollisionManifold> ColliderComponent::GetAllCollisions()
     {
         for (size_t j = i + 1; j < colliders.size(); j++)
         {
+            if (!colliders[i]->GetOwner()->IsInit() || !colliders[j]->GetOwner()->IsInit())
+                continue;
+
             CollisionManifold colMani = colliders[i]->IsColliding(colliders[j]);
             colMani.object1 = colliders[i]->m_owner;
             colMani.object2 = colliders[j]->m_owner;

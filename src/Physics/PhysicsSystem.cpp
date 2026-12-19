@@ -17,12 +17,18 @@ void PhysicsSystem::FixedUpdate()
     // 1) Integrate forces of all RigidBody
     for (RigidBodyComponent *rb : ComponentBase::GetInstancesOfType<RigidBodyComponent>())
     {
+        if (!rb->GetOwner()->IsInit())
+            continue;
+
         rb->IntegrateForces();
     }
 
     // 2) Apply forces of all Rigidbody
     for (RigidBodyComponent *rb : ComponentBase::GetInstancesOfType<RigidBodyComponent>())
     {
+        if (!rb->GetOwner()->IsInit())
+            continue;
+
         rb->ApplyForces();
     }
 

@@ -65,7 +65,10 @@ void Scene::Update()
 
         for (int i = m_gameObjects.size() - 1; i >= 0; i--)
         {
-            m_gameObjects[i]->FixedUpdate();
+            if (m_gameObjects[i]->IsInit())
+            {
+                m_gameObjects[i]->FixedUpdate();
+            }
         }
     }
 
@@ -75,11 +78,20 @@ void Scene::Update()
     {
         if (m_gameObjects[i]->IsDestroyed())
         {
+            auto it = std::find(m_gameObjectsToStart.begin(), m_gameObjectsToStart.end(), m_gameObjects[i]);
+            if (it != m_gameObjectsToStart.end())
+            {
+                m_gameObjectsToStart.erase(it);
+            }
+
             m_gameObjectsToDestroy.push_back(m_gameObjects[i]);
             continue;
         }
 
-        m_gameObjects[i]->Update();
+        if (m_gameObjects[i]->IsInit())
+        {
+            m_gameObjects[i]->Update();
+        }
     }
 
     for (int i = m_gameObjects.size() - 1; i >= 0; i--)
@@ -89,7 +101,10 @@ void Scene::Update()
             continue;
         }
 
-        m_gameObjects[i]->LateUpdate();
+        if (m_gameObjects[i]->IsInit())
+        {
+            m_gameObjects[i]->LateUpdate();
+        }
     }
 
     for (int i = m_gameObjectsToDestroy.size() - 1; i >= 0; i--)
@@ -153,18 +168,6 @@ void Scene::Render()
     }
 
     EndDrawing();
-}
-
-void Scene::AddGameObject(GameObject *newGameObject)
-{
-    if (std::find(m_gameObjects.begin(), m_gameObjects.end(), newGameObject) != m_gameObjects.end())
-    {
-        TraceLog(LOG_ERROR, "Tried to add a gameobject in a scene when it's already present");
-        return;
-    }
-
-    m_gameObjects.push_back(newGameObject);
-    m_gameObjectsToStart.push_back(newGameObject);
 }
 
 void Scene::RemoveGameObject(GameObject *gameObject)
