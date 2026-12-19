@@ -46,7 +46,7 @@ void RigidBodyComponent::OnComponentAdded(ComponentBase *component)
 
 void RigidBodyComponent::IntegrateForces()
 {
-    float deltaTime = GetFrameTime();
+    float deltaTime = 1.f / FIXED_UPDATE_FREQUENCY;
 
     m_velocity += m_acceleration * deltaTime;
 
@@ -67,7 +67,7 @@ void RigidBodyComponent::IntegrateForces()
 
 void RigidBodyComponent::ApplyForces()
 {
-    float deltaTime = GetFrameTime();
+    float deltaTime = 1.f / FIXED_UPDATE_FREQUENCY;
 
     m_transform->GetPos() += raylib::Vector3(
                                  m_velocity.x,

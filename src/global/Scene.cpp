@@ -57,11 +57,14 @@ void Scene::Update()
 
     m_fixedUpdateTimer += GetFrameTime();
 
-    if (m_fixedUpdateTimer > 1.f / FIXED_UPDATE_FREQUENCY)
+    int maxNbrIteration = 5;
+
+    while (m_fixedUpdateTimer >= 1.f / FIXED_UPDATE_FREQUENCY && maxNbrIteration > 0)
     {
         // ColliderComponent::CheckCollisions();
         PhysicsSystem::FixedUpdate();
-        m_fixedUpdateTimer = 0.f;
+        m_fixedUpdateTimer -= 1.f / FIXED_UPDATE_FREQUENCY;
+        maxNbrIteration--;
 
         for (int i = m_gameObjects.size() - 1; i >= 0; i--)
         {
@@ -71,6 +74,9 @@ void Scene::Update()
             }
         }
     }
+
+    if (maxNbrIteration == 0)
+        m_fixedUpdateTimer = std::fmod(m_fixedUpdateTimer, 1.f / FIXED_UPDATE_FREQUENCY);
 
     Inputs::Update();
 
