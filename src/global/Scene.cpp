@@ -59,6 +59,7 @@ void Scene::Update()
 
     int maxNbrIteration = 5;
 
+    // Fixed Update
     while (m_fixedUpdateTimer >= 1.f / FIXED_UPDATE_FREQUENCY && maxNbrIteration > 0)
     {
         // ColliderComponent::CheckCollisions();
@@ -80,6 +81,7 @@ void Scene::Update()
 
     Inputs::Update();
 
+    // Update
     for (int i = m_gameObjects.size() - 1; i >= 0; i--)
     {
         if (m_gameObjects[i]->IsDestroyed())
@@ -100,6 +102,7 @@ void Scene::Update()
         }
     }
 
+    // Late Update
     for (int i = m_gameObjects.size() - 1; i >= 0; i--)
     {
         if (m_gameObjects[i]->IsDestroyed())
@@ -113,6 +116,16 @@ void Scene::Update()
         }
     }
 
+    // Check destroyed Component
+    for (GameObject *go : m_gameObjects)
+    {
+        if (!go->IsDestroyed())
+        {
+            go->CheckDestroyComponent();
+        }
+    }
+
+    // Check destroyed GameObjects
     for (int i = m_gameObjectsToDestroy.size() - 1; i >= 0; i--)
     {
         GameObject *goToDestroy = m_gameObjectsToDestroy[i];

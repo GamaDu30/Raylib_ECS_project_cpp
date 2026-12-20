@@ -24,6 +24,7 @@ void UIRenderComponent::OnUpdate()
 
 void UIRenderComponent::Destroy()
 {
+    Component::Destroy();
 }
 
 void UIRenderComponent::OnRender()

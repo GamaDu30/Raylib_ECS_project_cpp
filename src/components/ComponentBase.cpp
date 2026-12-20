@@ -17,6 +17,7 @@ ComponentBase::ComponentBase()
     m_isDirty = false;
     m_isActive = true;
     m_isRegistered = false;
+    m_isDestroyed = false;
     m_uid = m_curUID++;
 }
 
@@ -33,7 +34,7 @@ void ComponentBase::Init(GameObject *owner)
 
 void ComponentBase::Update()
 {
-    if (m_isActive)
+    if (m_isActive && !m_isDestroyed)
     {
         OnUpdate();
     }
@@ -41,7 +42,7 @@ void ComponentBase::Update()
 
 void ComponentBase::FixedUpdate()
 {
-    if (m_isActive)
+    if (m_isActive && !m_isDestroyed)
     {
         OnFixedUpdate();
     }
@@ -50,6 +51,7 @@ void ComponentBase::FixedUpdate()
 void ComponentBase::Destroy()
 {
     UnregisterConcreteInstance();
+    m_isDestroyed = true;
 }
 
 GameObject *ComponentBase::GetOwner()
@@ -65,6 +67,11 @@ bool ComponentBase::GetActive()
 void ComponentBase::SetActive(bool active)
 {
     m_isActive = active;
+}
+
+bool ComponentBase::GetIsDestroyed()
+{
+    return m_isDestroyed;
 }
 
 unsigned int ComponentBase::GetUID()

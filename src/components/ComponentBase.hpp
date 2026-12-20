@@ -19,6 +19,7 @@ protected:
     bool m_isDirty;
     bool m_isActive;
     bool m_isRegistered;
+    bool m_isDestroyed;
     std::type_index m_registeredConcreteType;
 
     int m_uid;
@@ -43,6 +44,8 @@ public:
 
     bool GetActive();
     virtual void SetActive(bool active);
+
+    bool GetIsDestroyed();
 
     unsigned int GetUID();
 

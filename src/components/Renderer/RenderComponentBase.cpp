@@ -20,6 +20,7 @@ void RenderComponentBase::OnUpdate()
 
 void RenderComponentBase::Destroy()
 {
+    Component::Destroy();
 }
 
 void RenderComponentBase::Render()

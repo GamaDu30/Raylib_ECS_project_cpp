@@ -58,6 +58,8 @@ public:
     template <typename T>
     void RemoveComponent();
 
+    void CheckDestroyComponent();
+
     std::string GetName();
     TransformComponent *GetTransform();
     RectTransformComponent *GetRectTransform() { return GetComponent<RectTransformComponent>(); }
@@ -136,6 +138,11 @@ T *GameObject::GetComponent()
 {
     for (ComponentBase *comp : m_components)
     {
+        if (comp->GetIsDestroyed())
+        {
+            continue;
+        }
+
         if (T *castedComp = dynamic_cast<T *>(comp))
         {
             return castedComp;
@@ -152,6 +159,11 @@ std::vector<T *> GameObject::GetComponents()
 
     for (ComponentBase *comp : m_components)
     {
+        if (comp->GetIsDestroyed())
+        {
+            continue;
+        }
+
         if (T *castedComp = dynamic_cast<T *>(comp))
         {
             comps.push_back(castedComp);
@@ -165,22 +177,8 @@ template <typename T>
 inline void GameObject::RemoveComponent()
 {
     ComponentBase *comp = GetComponent<T>();
-    if (comp != nullptr)
+    if (comp != nullptr && !comp->GetIsDestroyed() && comp != m_transformComp)
     {
-        if (comp == m_transformComp)
-        {
-            TraceLog(LOG_WARNING, "A GameObject must keep its TransformComponent");
-            return;
-        }
-
-        m_components.erase(std::remove(m_components.begin(), m_components.end(), comp), m_components.end());
-
-        for (ComponentBase *component : m_components)
-        {
-            component->OnComponentRemoved(comp);
-        }
-
-        delete comp;
-        comp = nullptr;
+        comp->Destroy();
     }
 }

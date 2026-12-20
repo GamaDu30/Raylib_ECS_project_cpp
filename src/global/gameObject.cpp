@@ -40,6 +40,28 @@ GameObject::~GameObject()
     m_components.clear();
 }
 
+void GameObject::CheckDestroyComponent()
+{
+    for (int i = m_components.size() - 1; i >= 0; i--)
+    {
+        ComponentBase *comp = m_components[i];
+
+        if (comp == m_transformComp || !comp->GetIsDestroyed())
+        {
+            continue;
+        }
+
+        m_components.erase(m_components.begin() + i);
+
+        for (ComponentBase *component : m_components)
+        {
+            component->OnComponentRemoved(comp);
+        }
+
+        delete comp;
+    }
+}
+
 std::string GameObject::GetName()
 {
     return m_name;
@@ -159,8 +181,7 @@ void GameObject::Update()
     }
 
     // Parenting under a canvas can append a RectTransform during this pass.
-    const auto count = m_components.size();
-    for (size_t i = 0; i < count; ++i)
+    for (size_t i = 0; i < m_components.size(); ++i)
     {
         m_components[i]->Update();
     }

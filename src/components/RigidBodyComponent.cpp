@@ -34,6 +34,7 @@ void RigidBodyComponent::OnFixedUpdate()
 
 void RigidBodyComponent::Destroy()
 {
+    Component::Destroy();
 }
 
 void RigidBodyComponent::OnComponentAdded(ComponentBase *component)

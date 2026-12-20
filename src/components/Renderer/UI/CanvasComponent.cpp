@@ -24,6 +24,7 @@ void CanvasComponent::OnUpdate()
 
 void CanvasComponent::Destroy()
 {
+    Component::Destroy();
 }
 
 void CanvasComponent::Render()
