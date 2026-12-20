@@ -47,6 +47,11 @@ void RigidBodyComponent::OnComponentAdded(ComponentBase *component)
 
 void RigidBodyComponent::IntegrateForces()
 {
+    if (m_isStatic)
+    {
+        return;
+    }
+
     float deltaTime = 1.f / FIXED_UPDATE_FREQUENCY;
 
     m_velocity += m_acceleration * deltaTime;
@@ -68,6 +73,11 @@ void RigidBodyComponent::IntegrateForces()
 
 void RigidBodyComponent::ApplyForces()
 {
+    if (m_isStatic)
+    {
+        return;
+    }
+
     float deltaTime = 1.f / FIXED_UPDATE_FREQUENCY;
 
     m_transform->GetPos() += raylib::Vector3(
@@ -112,7 +122,10 @@ float RigidBodyComponent::GetAngularVelocity()
 
 void RigidBodyComponent::SetMass(float value)
 {
-    m_mass = value;
+    if (!std::isfinite(value))
+        return;
+
+    m_mass = std::max(value, 0.001f);
 
     if (m_owner)
         RecalculateInertia();
@@ -123,9 +136,17 @@ float RigidBodyComponent::GetMass()
     return m_mass;
 }
 
+float RigidBodyComponent::GetInverseMass()
+{
+    return m_isStatic ? 0.f : 1.f / m_mass;
+}
+
 void RigidBodyComponent::SetRestitution(float value)
 {
-    m_restitution = value;
+    if (!std::isfinite(value))
+        return;
+
+    m_restitution = std::clamp(value, 0.f, 1.f);
 }
 
 float RigidBodyComponent::GetRestitution()
@@ -158,10 +179,36 @@ void RigidBodyComponent::OnComponentRemoved(ComponentBase *component)
 
 void RigidBodyComponent::SetMomentOfInertia(float value)
 {
-    m_momentOfInertia = value;
+    if (!std::isfinite(value))
+        return;
+
+    m_momentOfInertia = std::max(value, 0.f);
 }
 
 float RigidBodyComponent::GetMomentOfInertia()
 {
     return m_momentOfInertia;
+}
+
+float RigidBodyComponent::GetInverseInertia()
+{
+    return m_isStatic || m_momentOfInertia <= 0.f
+               ? 0.f
+               : 1.f / m_momentOfInertia;
+}
+
+void RigidBodyComponent::SetStatic(bool value)
+{
+    m_isStatic = value;
+
+    if (m_isStatic)
+    {
+        m_velocity = raylib::Vector2::Zero();
+        m_angularVelocity = 0.f;
+    }
+}
+
+bool RigidBodyComponent::IsStatic()
+{
+    return m_isStatic;
 }

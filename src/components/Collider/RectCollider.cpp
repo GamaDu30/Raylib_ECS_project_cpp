@@ -151,6 +151,9 @@ namespace
 RectCollider::RectCollider(raylib::Vector2 size, raylib::Vector2 offset)
 {
     m_offset = offset;
+
+    size.x = std::isfinite(size.x) ? std::max(size.x, 0.001f) : 1.f;
+    size.y = std::isfinite(size.y) ? std::max(size.y, 0.001f) : 1.f;
     m_size = size;
 }
 

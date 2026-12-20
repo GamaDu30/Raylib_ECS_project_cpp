@@ -22,6 +22,8 @@ class RigidBodyComponent : public Component<RigidBodyComponent>
     float m_drag = 0.f;
     float m_restitution = 0.75f;
 
+    bool m_isStatic = false;
+
     TransformComponent *m_transform;
 
 public:
@@ -51,6 +53,7 @@ public:
 
     void SetMass(float value);
     float GetMass();
+    float GetInverseMass();
 
     void SetRestitution(float value);
     float GetRestitution();
@@ -60,4 +63,8 @@ public:
     void RecalculateInertia();
     void SetMomentOfInertia(float value);
     float GetMomentOfInertia();
+    float GetInverseInertia();
+
+    void SetStatic(bool value);
+    bool IsStatic();
 };

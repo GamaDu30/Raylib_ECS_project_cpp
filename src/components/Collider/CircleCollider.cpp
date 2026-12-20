@@ -9,7 +9,9 @@
 CircleCollider::CircleCollider(float radius, raylib::Vector2 offset)
 {
     m_offset = offset;
-    m_radius = radius;
+    m_radius = std::isfinite(radius)
+                   ? std::max(radius, 0.001f)
+                   : 1.f;
 }
 
 CircleCollider::~CircleCollider()

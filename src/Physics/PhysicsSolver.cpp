@@ -40,20 +40,17 @@ void PhysicsSolver::ResolveCollision(CollisionManifold colMani)
     RigidBodyComponent *rb1 = colMani.object1->GetComponent<RigidBodyComponent>();
     RigidBodyComponent *rb2 = colMani.object2->GetComponent<RigidBodyComponent>();
 
-    if (!rb1->GetActive())
+    if (rb1 != nullptr && !rb1->GetActive())
         rb1 = nullptr;
 
-    if (!rb2->GetActive())
+    if (rb2 != nullptr && !rb2->GetActive())
         rb2 = nullptr;
 
     raylib::Vector2 velocity1 = (rb1 != nullptr) ? rb1->GetVelocity() : 0.f;
     raylib::Vector2 velocity2 = (rb2 != nullptr) ? rb2->GetVelocity() : 0.f;
 
-    float inertia1 = (rb1 != nullptr) ? rb1->GetMomentOfInertia() : 0.f;
-    float inertia2 = (rb2 != nullptr) ? rb2->GetMomentOfInertia() : 0.f;
-
-    float invInertia1 = inertia1 > 0.f ? 1.f / inertia1 : 0.f;
-    float invInertia2 = inertia2 > 0.f ? 1.f / inertia2 : 0.f;
+    float invInertia1 = (rb1 != nullptr) ? rb1->GetInverseInertia() : 0;
+    float invInertia2 = (rb2 != nullptr) ? rb2->GetInverseInertia() : 0;
 
     float angularVelocity1 = (rb1 != nullptr) ? rb1->GetAngularVelocity() : 0.f;
     float angularVelocity2 = (rb2 != nullptr) ? rb2->GetAngularVelocity() : 0.f;
@@ -72,11 +69,8 @@ void PhysicsSolver::ResolveCollision(CollisionManifold colMani)
         return;
     }
 
-    float mass1 = rb1 != nullptr ? rb1->GetMass() : 1.f;
-    float mass2 = rb2 != nullptr ? rb2->GetMass() : 1.f;
-
-    float invMass1 = rb1 != nullptr ? (1.f / mass1) : 0;
-    float invMass2 = rb2 != nullptr ? (1.f / mass2) : 0;
+    float invMass1 = rb1 != nullptr ? rb1->GetInverseMass() : 0;
+    float invMass2 = rb2 != nullptr ? rb2->GetInverseMass() : 0;
 
     float restitution1 = rb1 != nullptr ? rb1->GetRestitution() : 0.f;
     float restitution2 = rb2 != nullptr ? rb2->GetRestitution() : 0.f;
@@ -100,7 +94,7 @@ void PhysicsSolver::ResolveCollision(CollisionManifold colMani)
 
     float denominator = invMass1 + invMass2 + angularTerm1 + angularTerm2;
 
-    if (denominator <= 0.f)
+    if (!std::isfinite(denominator) || denominator <= 0.f)
         return;
 
     float j = (1.f + e) * velocityAlongNormal / denominator;
@@ -132,12 +126,14 @@ void PhysicsSolver::CorrectPosition(CollisionManifold colMani)
     RigidBodyComponent *rb1 = colMani.object1->GetComponent<RigidBodyComponent>();
     RigidBodyComponent *rb2 = colMani.object2->GetComponent<RigidBodyComponent>();
 
-    const float inverseMass1 = rb1 != nullptr && rb1->GetMass() > 0.0f
-                                   ? 1.0f / rb1->GetMass()
-                                   : 0.0f;
-    const float inverseMass2 = rb2 != nullptr && rb2->GetMass() > 0.0f
-                                   ? 1.0f / rb2->GetMass()
-                                   : 0.0f;
+    if (rb1 != nullptr && !rb1->GetActive())
+        rb1 = nullptr;
+
+    if (rb2 != nullptr && !rb2->GetActive())
+        rb2 = nullptr;
+
+    const float inverseMass1 = rb1 != nullptr ? rb1->GetInverseMass() : 0.f;
+    const float inverseMass2 = rb2 != nullptr ? rb2->GetInverseMass() : 0.f;
     const float inverseMassSum = inverseMass1 + inverseMass2;
 
     if (inverseMassSum == 0.0f)
